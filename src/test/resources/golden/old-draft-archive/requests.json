@@ -1,0 +1,246 @@
+{
+  "ccdRequests" : [ {
+    "body" : {
+      "encoding" : "json",
+      "json" : {
+        "_source" : [ "reference" ],
+        "query" : {
+          "bool" : {
+            "must" : [ {
+              "match" : {
+                "state" : "draft"
+              }
+            }, {
+              "range" : {
+                "created_date" : {
+                  "lte" : "now-6M/d"
+                }
+              }
+            } ]
+          }
+        },
+        "search_after" : [ 1000000000000004 ],
+        "size" : 10,
+        "sort" : [ {
+          "reference.keyword" : "asc"
+        } ]
+      }
+    },
+    "headers" : {
+      "Authorization" : "Bearer golden-access-token",
+      "Content-Type" : "application/json",
+      "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
+    },
+    "method" : "POST",
+    "url" : "/searchCases?ctid=Benefit"
+  }, {
+    "body" : {
+      "encoding" : "json",
+      "json" : {
+        "_source" : [ "reference" ],
+        "query" : {
+          "bool" : {
+            "must" : [ {
+              "match" : {
+                "state" : "draft"
+              }
+            }, {
+              "range" : {
+                "created_date" : {
+                  "lte" : "now-6M/d"
+                }
+              }
+            } ]
+          }
+        },
+        "size" : 10,
+        "sort" : [ {
+          "reference.keyword" : "asc"
+        } ]
+      }
+    },
+    "headers" : {
+      "Authorization" : "Bearer golden-access-token",
+      "Content-Type" : "application/json",
+      "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
+    },
+    "method" : "POST",
+    "url" : "/searchCases?ctid=Benefit"
+  }, {
+    "body" : {
+      "encoding" : "json",
+      "json" : {
+        "case_reference" : null,
+        "data" : {
+          "appeal" : {
+            "appellant" : {
+              "address" : {
+                "county" : null,
+                "line1" : "1 Test Street",
+                "line2" : null,
+                "line3" : "Unmodelled line 3",
+                "postcode" : "LS1 1AA",
+                "town" : "Leeds"
+              },
+              "identity" : {
+                "dob" : "1980-01-01",
+                "nino" : "AB123456C"
+              },
+              "name" : {
+                "firstName" : "Golden",
+                "lastName" : "Draft",
+                "middleName" : "Unmodelled",
+                "title" : "Mr"
+              }
+            },
+            "benefitType" : {
+              "code" : "PIP",
+              "description" : "Personal Independence Payment"
+            },
+            "hearingOptions" : {
+              "languageInterpreter" : null,
+              "other" : null,
+              "wantsToAttend" : "Yes"
+            },
+            "mrnDetails" : {
+              "mrnDate" : "2019-12-01",
+              "mrnLateReason" : null
+            }
+          },
+          "caseCreated" : "2020-01-15",
+          "draftOnlyUnmodelledField" : "kept as sent by CCD",
+          "emptyCollection" : [ ],
+          "emptyComplex" : { },
+          "explicitNullTopLevel" : null,
+          "someBoolean" : true,
+          "someDecimal" : 12.5,
+          "someInteger" : 42,
+          "sscsDocument" : [ {
+            "id" : "6d3c4b3a-0f43-4c3c-9d61-2b1c0f0c0a01",
+            "value" : {
+              "documentFileName" : "golden.pdf",
+              "documentLink" : {
+                "document_binary_url" : "http://dm-store/documents/abc/binary",
+                "document_filename" : "golden.pdf",
+                "document_url" : "http://dm-store/documents/abc"
+              },
+              "documentType" : "sscs1",
+              "sortIndex" : 1
+            }
+          } ],
+          "unicodeText" : "Siân O'Brien – \"quoted\" \\ backslash"
+        },
+        "event" : {
+          "description" : "Auto archive draft appeals over 6 months old",
+          "id" : "adminSendToDraftArchived",
+          "summary" : "Auto archive draft appeals over 6 months old"
+        },
+        "event_token" : "event-token-1000000000000001",
+        "ignore_warning" : false,
+        "security_classification" : null,
+        "supplementary_data_request" : null
+      }
+    },
+    "headers" : {
+      "Authorization" : "Bearer golden-access-token",
+      "Content-Type" : "application/json",
+      "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
+    },
+    "method" : "POST",
+    "url" : "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000001/events?ignore-warning=true"
+  }, {
+    "body" : {
+      "encoding" : "json",
+      "json" : {
+        "case_reference" : null,
+        "data" : {
+          "appeal" : {
+            "appellant" : {
+              "name" : {
+                "firstName" : "Second",
+                "lastName" : "Draft"
+              }
+            },
+            "benefitType" : {
+              "code" : "ESA"
+            }
+          },
+          "caseCreated" : "2021-06-01",
+          "explicitNullTopLevel" : null
+        },
+        "event" : {
+          "description" : "Auto archive draft appeals over 6 months old",
+          "id" : "adminSendToDraftArchived",
+          "summary" : "Auto archive draft appeals over 6 months old"
+        },
+        "event_token" : "event-token-1000000000000004",
+        "ignore_warning" : false,
+        "security_classification" : null,
+        "supplementary_data_request" : null
+      }
+    },
+    "headers" : {
+      "Authorization" : "Bearer golden-access-token",
+      "Content-Type" : "application/json",
+      "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
+    },
+    "method" : "POST",
+    "url" : "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/events?ignore-warning=true"
+  }, {
+    "headers" : {
+      "Authorization" : "Bearer golden-access-token",
+      "Content-Type" : "application/json",
+      "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
+    },
+    "method" : "GET",
+    "url" : "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000001/event-triggers/adminSendToDraftArchived/token"
+  }, {
+    "headers" : {
+      "Authorization" : "Bearer golden-access-token",
+      "Content-Type" : "application/json",
+      "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
+    },
+    "method" : "GET",
+    "url" : "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/event-triggers/adminSendToDraftArchived/token"
+  } ],
+  "idamTokenRequest" : {
+    "body" : {
+      "encoding" : "form",
+      "form" : {
+        "client_id" : "sscs",
+        "client_secret" : "golden-client-secret",
+        "grant_type" : "password",
+        "password" : "golden-password",
+        "redirect_uri" : "http://localhost/oauth2redirect",
+        "scope" : "profile openid roles",
+        "username" : "golden.system.update@example.invalid"
+      }
+    },
+    "headers" : {
+      "Content-Type" : "application/x-www-form-urlencoded; charset=UTF-8"
+    },
+    "method" : "POST",
+    "url" : "/o/token"
+  },
+  "idamUserInfoRequest" : {
+    "headers" : {
+      "Authorization" : "Bearer golden-access-token"
+    },
+    "method" : "GET",
+    "url" : "/o/userinfo"
+  },
+  "s2sLeaseRequest" : {
+    "body" : {
+      "encoding" : "json",
+      "json" : {
+        "microservice" : "sscs",
+        "oneTimePassword" : "<6-digit TOTP>"
+      }
+    },
+    "headers" : {
+      "Content-Type" : "application/json"
+    },
+    "method" : "POST",
+    "url" : "/lease"
+  }
+}
