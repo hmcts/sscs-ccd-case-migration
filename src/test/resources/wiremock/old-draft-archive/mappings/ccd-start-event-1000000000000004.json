@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/event-triggers/adminSendToDraftArchived/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "start-event-1000000000000004.json"
+  }
+}

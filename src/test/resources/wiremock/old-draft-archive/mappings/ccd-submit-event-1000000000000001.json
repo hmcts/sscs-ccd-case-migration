@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000001/events"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "id": 1000000000000001,
+      "jurisdiction": "SSCS",
+      "case_type_id": "Benefit",
+      "state": "draftArchived",
+      "case_data": {}
+    }
+  }
+}

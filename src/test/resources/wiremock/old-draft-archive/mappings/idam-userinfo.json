@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/o/userinfo",
+    "headers": {
+      "Authorization": {
+        "equalTo": "Bearer golden-access-token"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "sub": "golden.system.update@example.invalid",
+      "uid": "golden-user-id",
+      "name": "Golden System Update",
+      "given_name": "Golden",
+      "family_name": "System Update",
+      "roles": [
+        "caseworker",
+        "caseworker-sscs",
+        "caseworker-sscs-systemupdate"
+      ]
+    }
+  }
+}
