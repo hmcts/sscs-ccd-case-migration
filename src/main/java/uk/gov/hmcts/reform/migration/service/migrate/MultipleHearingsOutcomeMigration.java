@@ -21,11 +21,16 @@ import java.util.Optional;
 
 import static java.lang.Long.parseLong;
 import static java.util.Objects.isNull;
+import static uk.gov.hmcts.reform.migration.repository.EncodedStringCaseList.mapCaseRefToHearingId;
 
 @Service
 @Slf4j
 @ConditionalOnProperty(value = "migration.multipleHearingsOutcomes.enabled", havingValue = "true")
 public class MultipleHearingsOutcomeMigration extends CaseOutcomeMigration {
+
+    static final String OUTCOME_MIGRATION_MULTIPLE_HEARINGS_SUMMARY = "Migrate Outcome to Hearing Outcome";
+    static final String OUTCOME_MIGRATION_MULTIPLE_HEARINGS_DESCRIPTION = "Link Outcome to completed Hearing";
+    public static final String OUTCOME = "outcome";
 
     private final HmcHearingsApiService hmcHearingsApiService;
     private final HearingOutcomeService hearingOutcomeService;
@@ -39,7 +44,7 @@ public class MultipleHearingsOutcomeMigration extends CaseOutcomeMigration {
         super(hearingOutcomeService, encodedDataString);
         this.hmcHearingsApiService = hmcHearingsApiService;
         this.hearingOutcomeService = hearingOutcomeService;
-        caseRefToHearingIdMap = encodedStringCaseList.mapCaseRefToHearingId();
+        this.caseRefToHearingIdMap = mapCaseRefToHearingId(encodedDataString);
         this.objectMapper = new ObjectMapper().findAndRegisterModules();
     }
 
@@ -63,9 +68,9 @@ public class MultipleHearingsOutcomeMigration extends CaseOutcomeMigration {
             .stream()
             .map(HearingOutcome::getValue)
             .map(HearingOutcomeDetails::getCompletedHearingId)
-            .anyMatch(completedHearingId -> caseRefToHearingIdMap.containsValue(completedHearingId));
+            .anyMatch(caseRefToHearingIdMap::containsValue);
 
-        return isNull(sscsCaseData.getCaseOutcome().getCaseOutcome()) || isSelectedHearingUsed;
+        return isNull(data.get(getOutcomeFieldName())) || isSelectedHearingUsed;
     }
 
     @Override
@@ -75,8 +80,23 @@ public class MultipleHearingsOutcomeMigration extends CaseOutcomeMigration {
             .orElse(new ArrayList<>());
 
         List<HearingOutcome> mappedHearingOutcomes =
-            hearingOutcomeService.mapHmcHearingToHearingOutcome(getHmcHearing(caseId), data);
+            hearingOutcomeService.mapHmcHearingToHearingOutcome(getHmcHearing(caseId), data, getOutcomeFieldName());
         existingHearingOutcomes.addAll(mappedHearingOutcomes);
         data.put("hearingOutcomes", existingHearingOutcomes);
+    }
+
+    @Override
+    public String getOutcomeFieldName() {
+        return OUTCOME;
+    }
+
+    @Override
+    public String getEventDescription() {
+        return OUTCOME_MIGRATION_MULTIPLE_HEARINGS_DESCRIPTION;
+    }
+
+    @Override
+    public String getEventSummary() {
+        return OUTCOME_MIGRATION_MULTIPLE_HEARINGS_SUMMARY;
     }
 }

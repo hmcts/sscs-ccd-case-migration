@@ -3,10 +3,10 @@ package uk.gov.hmcts.reform.migration.repository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import uk.gov.hmcts.reform.domain.common.CaseLoaderHearingDetails;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseDetails;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Base64;
 import java.util.HashMap;
@@ -24,22 +24,23 @@ public class EncodedStringCaseList {
 
     private static final String JURISDICTION = "SSCS";
     private static final String ID_COLUMN = "reference";
-    private static final String HEARING_ID_COLUMN = "hearingID";
+    private static final String HEARING_ID_COLUMN = "hearingid";
+    private static final String HEARING_DATE_COLUMN = "hearingdate";
+    private static final String HEARING_TIME_COLUMN = "hearingtime";
+    private static final String HEARING_ADJOURNED_COLUMN = "adjourned";
+    private static final String VENUE_ID_COLUMN = "venueid";
 
-    private final String encodedDataString;
-
-    public EncodedStringCaseList(String encodedDataString) {
-        this.encodedDataString = encodedDataString;
+    private EncodedStringCaseList() {
     }
 
-    public List<SscsCaseDetails> findCases() {
+    public static List<SscsCaseDetails> findCases(String encodedDataString) {
         return decompressAndB64Decode(encodedDataString)
             .map(row -> SscsCaseDetails.builder()
                 .jurisdiction(JURISDICTION).id(parseLong(row.get(ID_COLUMN))).build())
             .toList();
     }
 
-    public Map<String, String> mapCaseRefToHearingId() {
+    public static Map<String, String> mapCaseRefToHearingId(String encodedDataString) {
         Map<String, String> resultMap = new HashMap<>();
 
         decompressAndB64Decode(encodedDataString)
@@ -59,7 +60,36 @@ public class EncodedStringCaseList {
         return resultMap;
     }
 
-    private Stream<Map<String, String>> decompressAndB64Decode(String b64Compressed) {
+    public static Map<String, CaseLoaderHearingDetails> mapCaseRefToCaseLoaderHearingDetails(String encodedDataString) {
+        Map<String, CaseLoaderHearingDetails> resultMap = new HashMap<>();
+
+        decompressAndB64Decode(encodedDataString)
+            .map(row -> entry(
+                Optional.ofNullable(row.get(ID_COLUMN)).orElse("").trim(),
+                CaseLoaderHearingDetails.builder()
+                    .venueId(Optional.ofNullable(row.get(VENUE_ID_COLUMN)).orElse("").trim())
+                    .hearingId(Optional.ofNullable(row.get(HEARING_ID_COLUMN)).orElse("").trim())
+                    .hearingDate(Optional.ofNullable(row.get(HEARING_DATE_COLUMN)).orElse("").trim())
+                    .hearingTime(Optional.ofNullable(row.get(HEARING_TIME_COLUMN)).orElse("").trim())
+                    .hearingAdjourned(Optional.ofNullable(row.get(HEARING_ADJOURNED_COLUMN)).orElse("").trim())
+                    .build()
+            ))
+            .forEach(entry -> {
+                String reference = entry.getKey();
+                CaseLoaderHearingDetails caseLoaderHearingDetails = entry.getValue();
+                if (resultMap.containsKey(reference)) {
+                    log.info("Case reference {} is a duplicate, building empty CaseLoaderHearingDetails to "
+                                 + "skip migration.", reference);
+                    resultMap.put(reference, CaseLoaderHearingDetails.builder().build());
+                } else {
+                    resultMap.put(reference, caseLoaderHearingDetails);
+                }
+            });
+
+        return resultMap;
+    }
+
+    private static Stream<Map<String, String>> decompressAndB64Decode(String b64Compressed) {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         try (OutputStream inflaterOutputStream = new InflaterOutputStream(outputStream)) {
             inflaterOutputStream.write(Base64.getDecoder().decode(b64Compressed));
@@ -67,8 +97,8 @@ public class EncodedStringCaseList {
                 .readValue(outputStream.toByteArray(), new TypeReference<List<Map<String, String>>>() {});
             log.info("Number of cases to be migrated: ({})", caseList.size());
             return caseList.stream();
-        } catch (IOException e) {
-            log.info("Failed to load cases from {}", this.getClass().getName());
+        } catch (Exception e) {
+            log.info("Failed to load cases from encoded string {}", b64Compressed);
         }
         return Stream.empty();
     }
