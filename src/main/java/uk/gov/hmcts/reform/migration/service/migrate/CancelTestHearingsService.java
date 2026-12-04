@@ -20,6 +20,8 @@ import uk.gov.hmcts.reform.sscs.reference.data.model.CancellationReason;
 import java.util.Collections;
 import java.util.List;
 
+import static uk.gov.hmcts.reform.migration.repository.EncodedStringCaseList.findCases;
+
 @Service
 @Slf4j
 @ConditionalOnProperty(value = "migration.cancel-test-hearing.enabled", havingValue = "true")
@@ -28,21 +30,21 @@ public class CancelTestHearingsService extends CaseMigrationProcessor {
     static final String EVENT_ID = "updateListingRequirements";
     static final String EVENT_SUMMARY = "Send cancellation request for test hearing";
     static final String EVENT_DESCRIPTION = "Send cancellation request for test hearing";
-    private final EncodedStringCaseList encodedStringCaseList;
+    private final String encodedStringCases;
     private final HmcHearingsApiService hmcHearingsApiService;
 
 
     public CancelTestHearingsService(@Value("${migration.cancel-test-hearing.encoded-data-string}")
                                      String encodedDataString,
                                      HmcHearingsApiService hmcHearingsApiService) {
-        encodedStringCaseList = new EncodedStringCaseList(encodedDataString);
+        encodedStringCases = encodedDataString;
         this.hmcHearingsApiService = hmcHearingsApiService;
     }
 
 
     @Override
     public List<SscsCaseDetails> fetchCasesToMigrate() {
-        return encodedStringCaseList.findCases();
+        return findCases(encodedStringCases);
     }
 
     @Override
