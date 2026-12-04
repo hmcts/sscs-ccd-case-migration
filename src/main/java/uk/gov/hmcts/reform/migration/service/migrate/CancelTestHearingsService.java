@@ -27,7 +27,7 @@ import static uk.gov.hmcts.reform.migration.repository.EncodedStringCaseList.fin
 @ConditionalOnProperty(value = "migration.cancel-test-hearing.enabled", havingValue = "true")
 public class CancelTestHearingsService extends CaseMigrationProcessor {
 
-    static final String EVENT_ID = "updateListingRequirements";
+    static final String EVENT_ID = "migrateCase";
     static final String EVENT_SUMMARY = "Send cancellation request for test hearing";
     static final String EVENT_DESCRIPTION = "Send cancellation request for test hearing";
     private final String encodedStringCases;
