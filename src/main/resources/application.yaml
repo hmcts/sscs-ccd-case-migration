@@ -9,14 +9,14 @@ logging.level:
     root: INFO
     uk.gov.hmcts.reform: INFO
 
-feign.client.config.default:
-        connectTimeout: '60000'
-        readTimeout: '60000'
 # OpenFeign 4+ binds only spring.cloud.openfeign.client.*: the old feign.client.* block was ignored, so the
 # effective values were feign-core's defaults (10 s connect, 60 s read). Pinned here unchanged.
 spring.cloud.openfeign.client.config.default:
   connect-timeout: 10000
   read-timeout: 60000
+
+# Fail start-up if sscs-common's reference data (RPCs, venues, AIR lookup) did not load.
+sscs.reference-data.fail-fast: true
 
 idam:
   api.url: ${IDAM_API_URL:http://localhost:5062}

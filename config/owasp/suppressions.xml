@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Intentionally empty: CVEs are no longer auto-suppressed. Add a suppression only with a ticket and an "until" date. -->
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
   <suppress until="2026-12-14">
-    <cve>CVE-2025-15104</cve>
     <cve>CVE-2026-59313</cve>
     <cve>CVE-2026-59314</cve>
     <cve>CVE-2026-59283</cve>
