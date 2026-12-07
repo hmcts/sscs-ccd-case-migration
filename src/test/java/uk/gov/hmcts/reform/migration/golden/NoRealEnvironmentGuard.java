@@ -2,20 +2,20 @@ package uk.gov.hmcts.reform.migration.golden;
 
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 
 import java.util.List;
 
 /**
- * Fails the Spring context before any bean (and so before {@code CaseMigrationRunner}) is created
- * if a downstream URL does not point at localhost. Import it into every {@code @SpringBootTest}
- * of this app, so a test can never run a migration against AAT, demo or prod, even when the
- * developer's shell has environment variables from {@code bin/run-against-lower-env.sh}.
+ * A {@link BeanFactoryPostProcessor} that fails the Spring context before any bean (and so before
+ * {@code CaseMigrationRunner}) is created if a downstream URL does not point at localhost.
+ *
+ * <p>Add {@code @Import(NoRealEnvironmentGuard.class)} to every {@code @SpringBootTest} of this app, so a test
+ * can never run a migration against AAT, demo or prod, even when the developer's shell has environment variables
+ * from {@code bin/run-against-lower-env.sh}. It is deliberately not a {@code @Configuration}: the app's
+ * component scan must not pick it up.
  */
-@TestConfiguration(proxyBeanMethods = false)
-public class NoRealEnvironmentGuard {
+public class NoRealEnvironmentGuard implements BeanFactoryPostProcessor {
 
     /** Every property that holds a base URL used by a Feign client in this app or sscs-common. */
     public static final List<String> URL_PROPERTIES = List.of(
@@ -30,9 +30,9 @@ public class NoRealEnvironmentGuard {
         "hmc.url"
     );
 
-    @Bean
-    static BeanFactoryPostProcessor noRealEnvironmentCheck() {
-        return NoRealEnvironmentGuard::check;
+    @Override
+    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+        check(beanFactory);
     }
 
     static void check(ConfigurableListableBeanFactory beanFactory) {
