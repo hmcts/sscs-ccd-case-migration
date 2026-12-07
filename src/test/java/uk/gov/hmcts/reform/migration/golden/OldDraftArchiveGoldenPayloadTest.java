@@ -44,7 +44,7 @@ import static uk.gov.hmcts.reform.migration.golden.GoldenFiles.readTree;
  * {@code src/test/resources/wiremock/old-draft-archive}. {@link NoRealEnvironmentGuard} stops the context
  * before the runner starts if any URL is not local. No real environment is ever called.
  *
- * <p>{@code CaseMigrationRunner} runs the migration while the context starts, so all requests have been
+ * <p>{@code MigrationJobsRunner} runs the migration while the context starts, so all requests have been
  * made by the time the test methods run. That is why the stubs are file based and WireMock reset is off.
  *
  * <p>Fixture: the search returns 4 cases; only 1000000000000001 and 1000000000000004 are drafts created

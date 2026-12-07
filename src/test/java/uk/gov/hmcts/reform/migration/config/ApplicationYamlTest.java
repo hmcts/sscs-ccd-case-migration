@@ -1,22 +1,20 @@
 package uk.gov.hmcts.reform.migration.config;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
-import org.springframework.beans.factory.config.BeanDefinition;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.source.ConfigurationPropertyName;
+import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
 import org.springframework.boot.env.YamlPropertySourceLoader;
-import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
-import org.springframework.core.annotation.AnnotationAttributes;
 import org.springframework.core.env.EnumerablePropertySource;
+import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.PropertySource;
+import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.type.classreading.MetadataReader;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -29,11 +27,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class ApplicationYamlTest {
 
-    private static List<PropertySource<?>> yaml;
+    private static final List<PropertySource<?>> yaml = loadYaml();
 
-    @BeforeAll
-    static void loadYaml() throws IOException {
-        yaml = new YamlPropertySourceLoader().load("application.yaml", new ClassPathResource("application.yaml"));
+    private static List<PropertySource<?>> loadYaml() {
+        try {
+            return new YamlPropertySourceLoader().load("application.yaml", new ClassPathResource("application.yaml"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static Set<String> yamlKeys() {
@@ -46,30 +47,8 @@ class ApplicationYamlTest {
         return yaml.stream().map(source -> source.getProperty(key)).filter(Objects::nonNull).findFirst().orElse(null);
     }
 
-    /**
-     * Every property named in a migration's {@code @ConditionalOnProperty}.
-     */
     private static Set<String> migrationFlagsInCode() {
-        ClassPathScanningCandidateComponentProvider scanner = new ClassPathScanningCandidateComponentProvider(false) {
-            @Override
-            protected boolean isCandidateComponent(MetadataReader reader) {
-                // The default implementation also evaluates @Conditional, and with every flag off that drops
-                // every migration. Only the annotation's presence matters here.
-                return reader.getAnnotationMetadata().hasAnnotation(ConditionalOnProperty.class.getName());
-            }
-        };
-        Set<String> flags = new TreeSet<>();
-        for (BeanDefinition candidate : scanner.findCandidateComponents("uk.gov.hmcts.reform.migration")) {
-            AnnotationAttributes attributes = AnnotationAttributes.fromMap(((AnnotatedBeanDefinition) candidate)
-                .getMetadata().getAnnotationAttributes(ConditionalOnProperty.class.getName()));
-            String prefix = attributes.getString("prefix");
-            String[] names = attributes.getStringArray("name").length > 0
-                ? attributes.getStringArray("name") : attributes.getStringArray("value");
-            for (String name : names) {
-                flags.add(prefix.isEmpty() ? name : prefix + "." + name);
-            }
-        }
-        return flags;
+        return MigrationFlags.all();
     }
 
     /**
@@ -98,5 +77,32 @@ class ApplicationYamlTest {
     @Test
     void referenceDataFailFastIsOn() {
         assertThat(rawValue("sscs.reference-data.fail-fast")).isEqualTo(true);
+    }
+
+    /**
+
+     * The yaml-only environment the app would see with just {@code environmentVariables} set.
+
+     */
+    private static StandardEnvironment environmentWith(Map<String, Object> environmentVariables) {
+        StandardEnvironment environment = new StandardEnvironment();
+        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
+        environment.getPropertySources().remove(StandardEnvironment.SYSTEM_PROPERTIES_PROPERTY_SOURCE_NAME);
+        environment.getPropertySources().addFirst(new MapPropertySource("env", environmentVariables));
+        yaml.forEach(environment.getPropertySources()::addLast);
+        // Relaxed names, as @ConditionalOnProperty resolves them in the running app.
+        ConfigurationPropertySources.attach(environment);
+        return environment;
+    }
+
+    @Test
+    void everyMigrationFlagIsSwitchedOnByTheEnvironmentVariableInItsPlaceholder() {
+        for (String flag : migrationFlagsInCode()) {
+            String placeholder = String.valueOf(rawValue(yamlKeyFor(flag).orElseThrow()));
+            String variable = placeholder.substring(2, placeholder.indexOf(':'));
+
+            assertThat(environmentWith(Map.of(variable, "true")).getProperty(flag)).as(flag).isEqualTo("true");
+            assertThat(environmentWith(Map.of()).getProperty(flag)).as(flag).isEqualTo("false");
+        }
     }
 }

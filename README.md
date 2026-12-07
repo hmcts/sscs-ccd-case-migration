@@ -206,6 +206,20 @@ To run all unit tests please execute following command :-
     ./gradlew test
 ```
 
+No test runs a migration against a real environment. Every `@SpringBootTest` imports `NoRealEnvironmentGuard`,
+which stops the context if a downstream URL is not a local WireMock server.
+
+When you add a migration:
+
+- Make it `@ConditionalOnProperty(value = "migration.<name>.enabled", havingValue = "true")` and add the flag to
+  `application.yaml` as `${<NAME>_ENABLED:false}`. `ApplicationYamlTest` checks both.
+- `ApplicationContextSmokeTest` (`src/smokeTest`, run with `./gradlew smokeTest`, also part of `./gradlew check`)
+  picks it up automatically: it starts the app with every migration enabled and `migration.runner.enabled=false`,
+  and fails if a bean cannot be created or any request is sent.
+
+`migration.runner.enabled` exists only for tests. Deployed environments never set it, so the job runs the enabled
+migrations as before.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

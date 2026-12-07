@@ -3,6 +3,7 @@ plugins {
   id 'checkstyle'
   id 'jacoco'
   id 'java'
+  id 'java-test-fixtures'
   id 'io.freefair.lombok' version '8.14.4'
   id 'io.spring.dependency-management' version '1.1.7'
   id 'org.springframework.boot' version '3.5.16'
@@ -27,6 +28,7 @@ testing {
     test {
       useJUnitJupiter()
     }
+    // functionalTest and integrationTest have no tests yet.
     functionalTest(JvmTestSuite) {
       dependencies { implementation project() }
     }
@@ -38,6 +40,11 @@ testing {
       dependencies { implementation project() }
     }
   }
+}
+
+configurations {
+  smokeTestImplementation.extendsFrom implementation
+  smokeTestRuntimeOnly.extendsFrom runtimeOnly
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -87,6 +94,7 @@ project.tasks.named('sonarqube') {
 
 project.tasks.named('check') {
   dependsOn integrationTest
+  dependsOn smokeTest
 }
 
 sonarqube {
@@ -135,6 +143,7 @@ ext {
   powermockVersion = '2.0.9'
   springCloudVersion = '2025.0.3'
   restassuredVersion = '5.5.7'
+  wiremockSpringBootVersion = '3.10.6'
   // CVE-2026-54515
   set('jackson-bom.version', '2.21.5')
   set('log4j2.version', '2.26.1')
@@ -195,7 +204,7 @@ dependencies {
 
 
   testImplementation 'org.springframework.boot:spring-boot-starter-test'
-  testImplementation 'org.wiremock.integrations:wiremock-spring-boot:3.10.6'
+  testImplementation "org.wiremock.integrations:wiremock-spring-boot:${wiremockSpringBootVersion}"
   testImplementation "io.rest-assured:rest-assured:${restassuredVersion}"
   testImplementation "io.rest-assured:xml-path:${restassuredVersion}"
   testImplementation "io.rest-assured:json-path:${restassuredVersion}"
@@ -204,6 +213,12 @@ dependencies {
   testImplementation "org.powermock:powermock-api-mockito2:${powermockVersion}"
   testImplementation "org.powermock:powermock-module-junit4:${powermockVersion}"
   testImplementation 'com.github.hmcts:fortify-client:1.4.10:all'
+
+  testFixturesImplementation 'org.springframework.boot:spring-boot-autoconfigure'
+
+  smokeTestImplementation testFixtures(project)
+  smokeTestImplementation 'org.springframework.boot:spring-boot-starter-test'
+  smokeTestImplementation "org.wiremock.integrations:wiremock-spring-boot:${wiremockSpringBootVersion}"
 }
 
 application {

@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * A {@link BeanFactoryPostProcessor} that fails the Spring context before any bean (and so before
- * {@code CaseMigrationRunner}) is created if a downstream URL does not point at localhost.
+ * {@code MigrationJobsRunner}) is created if a downstream URL does not point at localhost.
  *
  * <p>Add {@code @Import(NoRealEnvironmentGuard.class)} to every {@code @SpringBootTest} of this app, so a test
  * can never run a migration against AAT, demo or prod, even when the developer's shell has environment variables
