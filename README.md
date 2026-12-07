@@ -92,6 +92,17 @@ You'll use this string as a migration property (when running locally) or as a ke
 
 ## Running locally against Preview, AAT or Demo
 
+### Run via script
+
+The script exports the service URLs, loads the credentials from the Key Vault and runs `./gradlew bootRun`. Allowed
+environments are: `aat`, `demo` and preview (i.e.: `pr-1234`).
+
+```bash
+./bin/run-against-lower-env.sh aat
+```
+
+Set the migration flag and encoded string as environment variables or in `application-local.properties`.
+
 ### 1. Create your local config
 
 Copy `src/main/resources/application-local.properties.example` to `src/main/resources/application-local.properties` (gitignored, so your personal values never get committed).
