@@ -19,9 +19,7 @@ import java.util.TreeSet;
 public final class MigrationFlags {
 
     /**
-
      * The runner switch is also a {@code @ConditionalOnProperty}, but it is not a migration flag.
-
      */
     public static final String RUNNER_FLAG = "migration.runner.enabled";
 
@@ -58,7 +56,9 @@ public final class MigrationFlags {
         return flags;
     }
 
-    /** Every migration flag named in the code. */
+    /**
+     * Every migration flag named in the code.
+     */
     public static Set<String> all() {
         return new TreeSet<>(byComponent().values());
     }

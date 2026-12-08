@@ -3,6 +3,8 @@ spring:
   config:
     import: optional:configtree:/mnt/secrets/sscs/
   main.web-application-type: none
+  # Boot 4 prefers Jackson 3 when both are present
+  http.converters.preferred-json-mapper: jackson2
 
 logging.level:
     root: INFO
@@ -16,9 +18,9 @@ spring.cloud.openfeign.client.config.default:
 sscs.reference-data.fail-fast: true
 
 idam:
-  api.url: ${IDAM_API_URL:http://localhost:5062}
+  # keep idam-java-client 4.x on the OIDC host: idam-web-public / hmcts-access. IDAM_API_URL is no longer read.
+  api.url: ${IDAM_OIDC_URL:http://localhost:5062}
   oidc:
-    use_oidc_api: ${IDAM_USE_OIDC_API:true}
     url: ${IDAM_OIDC_URL:http://localhost:5062}
   client:
     id: ${IDAM_CLIENT_ID:ccd_gateway}

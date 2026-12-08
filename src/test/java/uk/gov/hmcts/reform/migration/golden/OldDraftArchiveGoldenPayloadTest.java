@@ -163,8 +163,7 @@ class OldDraftArchiveGoldenPayloadTest {
 
     @Test
     void referenceDataIsLoadedAtStartup() {
-        // Loaded by javax.annotation.PostConstruct today; Spring Framework 7 ignores javax, so these would be
-        // silently empty after the upgrade unless switched to jakarta.annotation.PostConstruct.
+        // sscs-common 7.x loads these with jakarta.annotation.PostConstruct
         assertThat(context.getBean(RegionalProcessingCenterService.class).getRegionalProcessingCenterMap())
             .isNotEmpty();
         assertThat(context.getBean(VenueDataLoader.class).getVenueDetailsMap()).isNotEmpty();
@@ -185,7 +184,7 @@ class OldDraftArchiveGoldenPayloadTest {
     private LoggedRequest first(Predicate<LoggedRequest> filter) {
         List<LoggedRequest> matches = requests(filter);
         assertThat(matches).as("expected at least one matching request").isNotEmpty();
-        return matches.get(0);
+        return matches.getFirst;
     }
 
     private static boolean isCcd(String url) {

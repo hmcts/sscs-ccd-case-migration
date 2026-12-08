@@ -80,9 +80,7 @@ class ApplicationYamlTest {
     }
 
     /**
-
      * The yaml-only environment the app would see with just {@code environmentVariables} set.
-
      */
     private static StandardEnvironment environmentWith(Map<String, Object> environmentVariables) {
         StandardEnvironment environment = new StandardEnvironment();
@@ -93,6 +91,11 @@ class ApplicationYamlTest {
         // Relaxed names, as @ConditionalOnProperty resolves them in the running app.
         ConfigurationPropertySources.attach(environment);
         return environment;
+    }
+
+    @Test
+    void jackson2IsThePreferredJsonMapper() {
+        assertThat(rawValue("spring.http.converters.preferred-json-mapper")).isEqualTo("jackson2");
     }
 
     @Test

@@ -6,7 +6,7 @@ plugins {
   id 'java-test-fixtures'
   id 'io.freefair.lombok' version '8.14.4'
   id 'io.spring.dependency-management' version '1.1.7'
-  id 'org.springframework.boot' version '3.5.16'
+  id 'org.springframework.boot' version '4.2.0'
   id 'com.github.ben-manes.versions' version '0.54.0'
   id 'org.sonarqube' version '5.1.0.4882'
   id 'uk.gov.hmcts.java' version '0.12.70'
@@ -87,7 +87,7 @@ jacocoTestReport {
   }
 }
 
-project.tasks.named('sonarqube') {
+project.tasks.named('sonar') {
   dependsOn jacocoTestReport
 }
 
@@ -96,7 +96,7 @@ project.tasks.named('check') {
   dependsOn smokeTest
 }
 
-sonarqube {
+sonar {
   properties {
     property "sonar.organization", "hmcts"
     property "sonar.projectName", "sscs-ccd-case-migration"
@@ -134,19 +134,17 @@ repositories {
   mavenLocal()
   mavenCentral()
   maven {
-    url 'https://pkgs.dev.azure.com/hmcts/Artifacts/_packaging/hmcts-lib/maven/v1'
+    url = 'https://pkgs.dev.azure.com/hmcts/Artifacts/_packaging/hmcts-lib/maven/v1'
   }
 }
 
 ext {
-  springCloudVersion = '2025.0.3'
-  wiremockSpringBootVersion = '3.10.6'
-  // CVE-2026-54515
-  set('jackson-bom.version', '2.21.5')
+  springCloudVersion = '2026.0.0'
+  wiremockSpringBootVersion = '4.4.3'
+  // Boot 4: 'jackson-bom.version' is the Jackson 3 BOM; Jackson 2 is 'jackson-2-bom.version'.
+  set('jackson-2-bom.version', '2.21.8')
   set('log4j2.version', '2.26.1')
   set('commons-lang3.version', '3.20.0')
-  set('spring-framework.version', '6.2.19')
-  set('spring-security.version', '6.5.11')
 }
 
 dependencyManagement {
@@ -155,21 +153,27 @@ dependencyManagement {
   }
 
   dependencies {
-    dependency 'org.elasticsearch:elasticsearch:9.4.10'
+    dependency 'org.elasticsearch:elasticsearch:9.5.7'
   }
 }
 
 dependencies {
   implementation 'org.springframework.boot:spring-boot-starter'
-  implementation 'org.springframework.boot:spring-boot-starter-aop'
-  implementation 'org.springframework.boot:spring-boot-starter-json'
-  implementation 'org.springframework.retry:spring-retry'
+  implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+  // Jackson 2 for Boot's ObjectMapper and HTTP converters
+  implementation 'org.springframework.boot:spring-boot-jackson2'
+  implementation 'org.springframework.boot:spring-boot-http-converter'
+  implementation 'org.springframework.retry:spring-retry:2.0.13'
+  // for service-auth-provider-java-client 6.x
+  runtimeOnly 'jakarta.servlet:jakarta.servlet-api'
 
-  implementation 'com.github.hmcts:idam-java-client:3.1.0'
-  implementation 'com.github.hmcts:service-auth-provider-java-client:5.3.4'
-  implementation 'com.github.hmcts:core-case-data-store-client:5.3.0'
+  implementation 'com.github.hmcts:idam-java-client:4.0.0'
+  implementation 'com.github.hmcts:service-auth-provider-java-client:6.1.2'
+  // ccd-client 6.x is Jackson 3.
+  implementation 'com.github.hmcts:core-case-data-store-client:5.4.0'
   implementation 'com.github.hmcts.java-logging:logging:8.0.0'
-  implementation 'com.github.hmcts:sscs-common:6.3.72'
+  // Points to spring-boot-4 branch
+  implementation 'com.github.hmcts:sscs-common:5b5aaf1'
 
   implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv'
   implementation 'com.fasterxml.jackson.core:jackson-core'
@@ -181,6 +185,7 @@ dependencies {
 
   testImplementation 'org.springframework.boot:spring-boot-starter-test'
   testImplementation "org.wiremock.integrations:wiremock-spring-boot:${wiremockSpringBootVersion}"
+  testImplementation platform("org.eclipse.jetty.ee10:jetty-ee10-bom:${dependencyManagement.importedProperties['jetty.version']}")
   testImplementation 'org.mockito:mockito-junit-jupiter'
   testImplementation 'com.github.hmcts:fortify-client:1.4.10:all'
 
@@ -189,6 +194,7 @@ dependencies {
   smokeTestImplementation testFixtures(project)
   smokeTestImplementation 'org.springframework.boot:spring-boot-starter-test'
   smokeTestImplementation "org.wiremock.integrations:wiremock-spring-boot:${wiremockSpringBootVersion}"
+  smokeTestImplementation platform("org.eclipse.jetty.ee10:jetty-ee10-bom:${dependencyManagement.importedProperties['jetty.version']}")
 }
 
 application {
@@ -197,8 +203,6 @@ application {
 
 bootJar {
   archiveFileName = 'sscs-ccd-case-migration.jar'
-  archiveBaseName = 'sscs-ccd-case-migration'
-  archiveVersion = project.version.toString()
 }
 
 bootRun {
@@ -219,18 +223,17 @@ test {
   failFast = false
   timeout = Duration.ofMinutes(30)
   environment("AZURE_APPLICATIONINSIGHTS_INSTRUMENTATIONKEY", "some-key")
-  // Golden-file baselines (src/test/resources/golden): GOLDEN_UPDATE=true rewrites them. Declared as an
-  // input so Gradle does not report the test task UP-TO-DATE when only this variable changes.
+  // Golden-file baselines (src/test/resources/golden): GOLDEN_UPDATE=true rewrites them.
   inputs.property('goldenUpdate', providers.environmentVariable('GOLDEN_UPDATE').orElse('false'))
   systemProperty 'java.locale.providers', 'COMPAT'
 
   testLogging {
     events "failed"
-    exceptionFormat "short"
+    exceptionFormat = "short"
 
     debug {
       events "passed", "started", "skipped", "failed"
-      exceptionFormat "full"
+      exceptionFormat = "full"
     }
     info.events = ["failed", "skipped"]
   }
