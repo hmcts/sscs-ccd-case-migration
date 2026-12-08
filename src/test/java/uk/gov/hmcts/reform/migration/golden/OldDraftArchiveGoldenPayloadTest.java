@@ -184,7 +184,7 @@ class OldDraftArchiveGoldenPayloadTest {
     private LoggedRequest first(Predicate<LoggedRequest> filter) {
         List<LoggedRequest> matches = requests(filter);
         assertThat(matches).as("expected at least one matching request").isNotEmpty();
-        return matches.getFirst;
+        return matches.getFirst();
     }
 
     private static boolean isCcd(String url) {
