@@ -220,6 +220,21 @@ When you add a migration:
 `migration.runner.enabled` exists only for tests. Deployed environments never set it, so the job runs the enabled
 migrations as before.
 
+## Dependency management
+Use OWASP dependency-check plugin to create a report of known vulnerable components that are included in the build.
+The `NVD_API_KEY` environment variable is optional but highly recommended to reduce scan time. You can request one for
+free here: `https://nvd.nist.gov/developers/request-an-api-key`
+
+```bash
+NVD_API_KEY="your-actual-api-key-here" ./gradlew dependencyCheckAnalyze
+```
+
+The following task will help to determine which dependencies have updates:
+
+```bash
+./gradlew dependencyUpdates -Drevision=release
+```
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

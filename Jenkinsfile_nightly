@@ -17,6 +17,14 @@ withNightlyPipeline(type, product, component) {
   nonServiceApp()
   enableFortifyScan()
 
+  afterAlways('DependencyCheckNightly') {
+    try {
+      sh './gradlew dependencyUpdates -Drevision=release'
+    } finally {
+      steps.archiveArtifacts allowEmptyArchive: true, artifacts: "**/build/dependencyUpdates/*.html"
+    }
+  }
+
   afterAlways('fortify-scan') {
     steps.archiveArtifacts allowEmptyArchive: true, artifacts: '**/Fortify Scan/**/*'
   }
