@@ -1,24 +1,28 @@
 package uk.gov.hmcts.reform.migration.auth;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.junit.Assert.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 
-public class AuthUtilTest {
+class AuthUtilTest {
 
     @Test
-    public void shouldGetBearToken() {
-        assertThat(AuthUtil.getBearerToken("aaaa"), is("Bearer aaaa"));
+    void shouldGetBearToken() {
+        assertThat(AuthUtil.getBearerToken("aaaa")).isEqualTo("Bearer aaaa");
     }
 
     @Test
-    public void shouldReturnGetBearToken() {
-        assertThat(AuthUtil.getBearerToken("Bearer aaaa"), is("Bearer aaaa"));
+    void shouldReturnGetBearToken() {
+        assertThat(AuthUtil.getBearerToken("Bearer aaaa")).isEqualTo("Bearer aaaa");
     }
 
     @Test
-    public void shouldReturnBlankToken() {
-        assertThat(AuthUtil.getBearerToken(""), is(""));
+    void shouldReturnBlankToken() {
+        assertThat(AuthUtil.getBearerToken("")).isEmpty();
+    }
+
+    @Test
+    void shouldReturnNullToken() {
+        assertThat(AuthUtil.getBearerToken(null)).isNull();
     }
 }
