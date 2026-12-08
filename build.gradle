@@ -7,7 +7,6 @@ plugins {
   id 'io.freefair.lombok' version '8.14.4'
   id 'io.spring.dependency-management' version '1.1.7'
   id 'org.springframework.boot' version '3.5.16'
-  id 'com.github.kt3k.coveralls' version '2.12.2'
   id 'com.github.ben-manes.versions' version '0.54.0'
   id 'org.sonarqube' version '5.1.0.4882'
   id 'uk.gov.hmcts.java' version '0.12.70'
@@ -140,9 +139,7 @@ repositories {
 }
 
 ext {
-  powermockVersion = '2.0.9'
   springCloudVersion = '2025.0.3'
-  restassuredVersion = '5.5.7'
   wiremockSpringBootVersion = '3.10.6'
   // CVE-2026-54515
   set('jackson-bom.version', '2.21.5')
@@ -159,28 +156,14 @@ dependencyManagement {
 
   dependencies {
     dependency 'org.elasticsearch:elasticsearch:9.4.10'
-
-    // CVE-2026-54399, CVE-2026-54428
-    dependencySet(group: 'org.apache.httpcomponents.core5', version: '5.4.3') {
-      entry 'httpcore5'
-      entry 'httpcore5-h2'
-    }
   }
 }
 
 dependencies {
   implementation 'org.springframework.boot:spring-boot-starter'
-  implementation 'org.springframework.boot:spring-boot-starter-actuator'
   implementation 'org.springframework.boot:spring-boot-starter-aop'
   implementation 'org.springframework.boot:spring-boot-starter-json'
-  implementation 'org.springframework:spring-context-support'
   implementation 'org.springframework.retry:spring-retry'
-  implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
-  implementation 'org.springframework.security:spring-security-oauth2-resource-server'
-  implementation 'org.springframework.security:spring-security-oauth2-client'
-  implementation 'org.springframework.security:spring-security-oauth2-jose'
-  implementation 'org.springframework.security:spring-security-oauth2-core'
-  implementation 'org.springframework.security:spring-security-config'
 
   implementation 'com.github.hmcts:idam-java-client:3.1.0'
   implementation 'com.github.hmcts:service-auth-provider-java-client:5.3.4'
@@ -188,29 +171,17 @@ dependencies {
   implementation 'com.github.hmcts.java-logging:logging:8.0.0'
   implementation 'com.github.hmcts:sscs-common:6.3.72'
 
-  implementation 'io.github.openfeign:feign-jackson:13.6'
   implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv'
   implementation 'com.fasterxml.jackson.core:jackson-core'
   implementation 'com.fasterxml.jackson.core:jackson-databind'
   implementation 'com.fasterxml.jackson.core:jackson-annotations'
   implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
   implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8'
-
-  implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.17'
   implementation 'net.logstash.logback:logstash-logback-encoder:8.1'
-  implementation 'commons-fileupload:commons-fileupload:1.6.0'
-  implementation 'commons-io:commons-io:2.22.0'
-
 
   testImplementation 'org.springframework.boot:spring-boot-starter-test'
   testImplementation "org.wiremock.integrations:wiremock-spring-boot:${wiremockSpringBootVersion}"
-  testImplementation "io.rest-assured:rest-assured:${restassuredVersion}"
-  testImplementation "io.rest-assured:xml-path:${restassuredVersion}"
-  testImplementation "io.rest-assured:json-path:${restassuredVersion}"
   testImplementation 'org.mockito:mockito-junit-jupiter'
-
-  testImplementation "org.powermock:powermock-api-mockito2:${powermockVersion}"
-  testImplementation "org.powermock:powermock-module-junit4:${powermockVersion}"
   testImplementation 'com.github.hmcts:fortify-client:1.4.10:all'
 
   testFixturesImplementation 'org.springframework.boot:spring-boot-autoconfigure'
