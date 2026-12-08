@@ -87,7 +87,7 @@ jacocoTestReport {
   }
 }
 
-project.tasks.named('sonar') {
+project.tasks.named('sonarqube') {
   dependsOn jacocoTestReport
 }
 
@@ -96,7 +96,7 @@ project.tasks.named('check') {
   dependsOn smokeTest
 }
 
-sonar {
+sonarqube {
   properties {
     property "sonar.organization", "hmcts"
     property "sonar.projectName", "sscs-ccd-case-migration"
