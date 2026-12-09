@@ -73,7 +73,8 @@ public class CancelTestHearingsService extends CaseMigrationProcessor {
                 continue;
             }
 
-            HearingGetResponse hearingResponse = hmcHearingsApiService.getHearingRequest(hearing.getValue().getHearingId());
+            HearingGetResponse hearingResponse = hmcHearingsApiService
+                .getHearingRequest(hearing.getValue().getHearingId());
             if (hearingResponse != null && hearingResponse.getRequestDetails() != null) {
                 HmcStatus hmcStatus = hearingResponse.getRequestDetails().getStatus();
 
@@ -90,7 +91,8 @@ public class CancelTestHearingsService extends CaseMigrationProcessor {
                     );
                     hearing.getValue().setHearingStatus(HearingStatus.CANCELLED);
                     updatedCount++;
-                } else if (isNull(hearing.getValue().getHearingStatus()) && hmcStatus != null && hmcStatus.getHearingStatus() != null) {
+                } else if (isNull(hearing.getValue().getHearingStatus())
+                    && hmcStatus != null && hmcStatus.getHearingStatus() != null) {
                     hearing.getValue().setHearingStatus(hmcStatus.getHearingStatus());
                     updatedCount++;
                 }
@@ -98,7 +100,8 @@ public class CancelTestHearingsService extends CaseMigrationProcessor {
         }
 
         if (updatedCount == 0) {
-            throw new RuntimeException(String.format("No hearings were cancelled or updated for case ID %s", caseDetails.getId()));
+            throw new RuntimeException(
+                String.format("No hearings were cancelled or updated for case ID %s", caseDetails.getId()));
         }
 
         caseDetails.getData().put("hearings", sscsCaseData.getHearings());

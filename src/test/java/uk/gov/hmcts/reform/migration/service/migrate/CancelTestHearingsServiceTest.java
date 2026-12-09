@@ -127,7 +127,8 @@ class CancelTestHearingsServiceTest {
         sscsCaseData.setHearings(null);
         CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cancelTestHearingsService.migrate(caseDetails));
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                                                  () -> cancelTestHearingsService.migrate(caseDetails));
         assertThat(exception.getMessage()).isEqualTo("No hearings found for case ID 1");
     }
 
@@ -137,7 +138,8 @@ class CancelTestHearingsServiceTest {
         sscsCaseData.setHearings(Collections.emptyList());
         CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cancelTestHearingsService.migrate(caseDetails));
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                                                  () -> cancelTestHearingsService.migrate(caseDetails));
         assertThat(exception.getMessage()).isEqualTo("No hearings found for case ID 1");
     }
 
@@ -155,7 +157,8 @@ class CancelTestHearingsServiceTest {
         sscsCaseData.setHearings(List.of(validHearing));
         CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cancelTestHearingsService.migrate(caseDetails));
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                                                  () -> cancelTestHearingsService.migrate(caseDetails));
         assertThat(exception.getMessage()).isEqualTo("No hearings were cancelled or updated for case ID 1");
         verify(hmcHearingsApiService, never()).getHearingRequest(any());
         verify(hmcHearingsApiService, never()).sendCancelHearingRequest(any(), any());
@@ -169,7 +172,8 @@ class CancelTestHearingsServiceTest {
         sscsCaseData.setHearings(List.of(nullValueHearing, nullIdHearing));
         CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cancelTestHearingsService.migrate(caseDetails));
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                                                  () -> cancelTestHearingsService.migrate(caseDetails));
         assertThat(exception.getMessage()).isEqualTo("No hearings were cancelled or updated for case ID 1");
         verify(hmcHearingsApiService, never()).getHearingRequest(any());
     }
@@ -188,7 +192,8 @@ class CancelTestHearingsServiceTest {
             .thenReturn(RequestDetails.builder().status(HmcStatus.UPDATE_REQUESTED).build());
         when(hmcHearingsApiService.getHearingRequest("1")).thenReturn(hearingGetResponse);
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cancelTestHearingsService.migrate(caseDetails));
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                                                  () -> cancelTestHearingsService.migrate(caseDetails));
         assertThat(exception.getMessage()).isEqualTo("No hearings were cancelled or updated for case ID 1");
         assertThat(testHearing.getValue().getHearingStatus()).isNull();
     }
