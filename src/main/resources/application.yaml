@@ -50,6 +50,8 @@ migration:
   awaitingConfidentialityReq:
     enabled: ${AWAITING_CONFIDENTIALITY_REQ_MIGRATION_ENABLED:false}
     encoded-data-string: ${AWAITING_CONFIDENTIALITY_REQ_ENCODED_STRING:==dummy++encoded--string==}
+  cancel-test-hearing:
+    enabled: ${MIGRATION_CANCEL_TEST_HEARING_ENABLED:false}
   case-management-location:
     enabled:${MIGRATION_CASE_MANAGERMENT_LOCATION_ENABLED:false}
   caseOutcomeGapsMigration:

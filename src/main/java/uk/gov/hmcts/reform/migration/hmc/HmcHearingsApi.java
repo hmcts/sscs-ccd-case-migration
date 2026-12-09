@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import uk.gov.hmcts.reform.domain.hmc.HearingCancelRequestPayload;
+import uk.gov.hmcts.reform.domain.hmc.HearingGetResponse;
 import uk.gov.hmcts.reform.domain.hmc.HearingsGetResponse;
 import uk.gov.hmcts.reform.domain.hmc.HearingsUpdateResponse;
 import uk.gov.hmcts.reform.domain.hmc.HmcStatus;
@@ -40,5 +41,13 @@ public interface HmcHearingsApi {
         @PathVariable String id,
         @RequestBody HearingCancelRequestPayload hearingDeletePayload
     );
+
+    @GetMapping(HEARING_ENDPOINT + "/{id}")
+    HearingGetResponse getHearingRequest(
+        @RequestHeader(AUTHORIZATION) String authorisation,
+        @RequestHeader(SERVICE_AUTHORIZATION) String serviceAuthorization,
+        @PathVariable String id
+    );
+
 
 }
