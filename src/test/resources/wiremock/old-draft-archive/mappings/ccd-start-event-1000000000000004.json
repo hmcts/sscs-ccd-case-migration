@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "urlPath": "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/event-triggers/adminSendToDraftArchived/token"
+    "urlPath": "/caseworkers/snapshot-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/event-triggers/adminSendToDraftArchived/token"
   },
   "response": {
     "status": 200,

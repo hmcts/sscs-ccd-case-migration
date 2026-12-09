@@ -1,4 +1,4 @@
-package uk.gov.hmcts.reform.migration.golden;
+package uk.gov.hmcts.reform.migration.snapshots;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -16,6 +16,7 @@ import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
 import org.wiremock.spring.InjectWireMock;
 import uk.gov.hmcts.reform.migration.service.DataMigrationService;
+import uk.gov.hmcts.reform.migration.testsupport.NoRealEnvironmentGuard;
 import uk.gov.hmcts.reform.sscs.service.AirLookupService;
 import uk.gov.hmcts.reform.sscs.service.RegionalProcessingCenterService;
 import uk.gov.hmcts.reform.sscs.service.VenueDataLoader;
@@ -32,17 +33,17 @@ import java.util.TreeMap;
 import java.util.function.Predicate;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static uk.gov.hmcts.reform.migration.golden.GoldenFiles.assertMatchesGolden;
-import static uk.gov.hmcts.reform.migration.golden.GoldenFiles.canonical;
-import static uk.gov.hmcts.reform.migration.golden.GoldenFiles.readTree;
+import static uk.gov.hmcts.reform.migration.snapshots.PayloadSnapshots.assertMatchesSnapshot;
+import static uk.gov.hmcts.reform.migration.snapshots.PayloadSnapshots.canonical;
+import static uk.gov.hmcts.reform.migration.snapshots.PayloadSnapshots.readTree;
 
 /**
- * Phase 0 golden-payload baseline for the only scheduled migration, {@code OldDraftAppealsArchiveService}.
+ * Payload-snapshot baseline for {@code OldDraftAppealsArchiveService}.
  *
  * <p>The whole app starts with only {@code migration.autoArchiveOldDrafts.enabled=true}, and every downstream
  * (CCD data store, IDAM, S2S, ref data, HMC) is one local WireMock server loaded from
  * {@code src/test/resources/wiremock/old-draft-archive}. {@link NoRealEnvironmentGuard} stops the context
- * before the runner starts if any URL is not local. No real environment is ever called.
+ * before the runner starts if any URL is not local.
  *
  * <p>{@code MigrationJobsRunner} runs the migration while the context starts, so all requests have been
  * made by the time the test methods run. That is why the stubs are file based and WireMock reset is off.
@@ -52,7 +53,7 @@ import static uk.gov.hmcts.reform.migration.golden.GoldenFiles.readTree;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Import(NoRealEnvironmentGuard.class)
-@TestPropertySource(locations = "classpath:golden-tests/old-draft-archive.properties")
+@TestPropertySource(locations = "classpath:payload-snapshot-tests/old-draft-archive.properties")
 @EnableWireMock(@ConfigureWireMock(
     name = "downstream",
     filesUnderClasspath = "wiremock/old-draft-archive",
@@ -68,12 +69,12 @@ import static uk.gov.hmcts.reform.migration.golden.GoldenFiles.readTree;
         "common-ref.api.url",
         "hmc.url"
     }))
-class OldDraftArchiveGoldenPayloadTest {
+class OldDraftArchivePayloadSnapshotTest {
 
     static final String EVENT_ID = "adminSendToDraftArchived";
     static final String EVENT_TEXT = "Auto archive draft appeals over 6 months old";
     static final List<String> ARCHIVED = List.of("1000000000000001", "1000000000000004");
-    static final String CASE_PATH = "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/";
+    static final String CASE_PATH = "/caseworkers/snapshot-user-id/jurisdictions/SSCS/case-types/Benefit/cases/";
     static final List<String> CAPTURED_HEADERS = List.of("Authorization", "ServiceAuthorization", "Content-Type");
 
     @InjectWireMock("downstream")
@@ -139,26 +140,24 @@ class OldDraftArchiveGoldenPayloadTest {
     }
 
     @Test
-    void ccdIdamAndS2sRequestsMatchGolden() {
+    void ccdIdamAndS2sRequestsMatchSnapshot() {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("ccdRequests", requests(r -> isCcd(r.getUrl())).stream()
-            .map(OldDraftArchiveGoldenPayloadTest::describe)
-            .sorted(Comparator.comparing(GoldenFiles::canonical))
+            .map(OldDraftArchivePayloadSnapshotTest::describe)
+            .sorted(Comparator.comparing(PayloadSnapshots::canonical))
             .toList());
-        // IDAM and S2S call counts depend on token caching across the 10 worker threads, so only the
-        // shape of the first request is part of the baseline.
         snapshot.put("idamTokenRequest", describe(first(r -> r.getUrl().equals("/o/token"))));
         snapshot.put("idamUserInfoRequest", describe(first(r -> r.getUrl().equals("/o/userinfo"))));
         snapshot.put("s2sLeaseRequest", describe(first(r -> r.getUrl().equals("/lease"))));
 
-        assertMatchesGolden("old-draft-archive/requests.json", canonical(snapshot));
+        assertMatchesSnapshot("old-draft-archive/requests.json", canonical(snapshot));
     }
 
     @Test
-    void springObjectMapperMatchesGolden() {
+    void springObjectMapperMatchesSnapshot() {
         // The Boot-managed mapper decodes every CCD response (ccd-client's JacksonDecoder) and is changed
         // to NON_NULL by HttpMessageConverterConfiguration.
-        assertMatchesGolden("jackson/spring-object-mapper.json", canonical(MapperFingerprint.of(springObjectMapper)));
+        assertMatchesSnapshot("jackson/spring-object-mapper.json", canonical(MapperFingerprint.of(springObjectMapper)));
     }
 
     @Test
@@ -199,20 +198,22 @@ class OldDraftArchiveGoldenPayloadTest {
     private static JsonNode searchQuery(LoggedRequest search) {
         @SuppressWarnings("unchecked")
         Map<String, Object> body = (Map<String, Object>) describe(search).get("body");
-        return GoldenFiles.mapper().valueToTree(body.get("json"));
+        return PayloadSnapshots.mapper().valueToTree(body.get("json"));
     }
 
     private static JsonNode fixture(String file) {
         String path = "/wiremock/old-draft-archive/__files/" + file;
-        try (InputStream in = OldDraftArchiveGoldenPayloadTest.class.getResourceAsStream(path)) {
+        try (InputStream in = OldDraftArchivePayloadSnapshotTest.class.getResourceAsStream(path)) {
             assertThat(in).as(path).isNotNull();
-            return GoldenFiles.mapper().readTree(in);
+            return PayloadSnapshots.mapper().readTree(in);
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
     }
 
-    /** Method, URL, the headers that carry meaning, and the body in a form that ignores whitespace and key order. */
+    /**
+     * Method, URL, the headers that carry meaning, and the body in a form that ignores whitespace and key order.
+     */
     static Map<String, Object> describe(LoggedRequest request) {
         Map<String, Object> d = new LinkedHashMap<>();
         d.put("method", request.getMethod().getName());
@@ -246,7 +247,7 @@ class OldDraftArchiveGoldenPayloadTest {
         }
         JsonNode json;
         try {
-            json = GoldenFiles.mapper().readTree(body);
+            json = PayloadSnapshots.mapper().readTree(body);
         } catch (IOException e) {
             b.put("encoding", "text");
             b.put("text", body);

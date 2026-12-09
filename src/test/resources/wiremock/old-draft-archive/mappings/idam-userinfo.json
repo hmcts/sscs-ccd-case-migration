@@ -4,7 +4,7 @@
     "urlPath": "/o/userinfo",
     "headers": {
       "Authorization": {
-        "equalTo": "Bearer golden-access-token"
+        "equalTo": "Bearer snapshot-access-token"
       }
     }
   },
@@ -14,10 +14,10 @@
       "Content-Type": "application/json"
     },
     "jsonBody": {
-      "sub": "golden.system.update@example.invalid",
-      "uid": "golden-user-id",
-      "name": "Golden System Update",
-      "given_name": "Golden",
+      "sub": "snapshot.system.update@example.invalid",
+      "uid": "snapshot-user-id",
+      "name": "Snapshot System Update",
+      "given_name": "Snapshot",
       "family_name": "System Update",
       "roles": [
         "caseworker",

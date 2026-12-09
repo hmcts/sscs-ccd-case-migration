@@ -1,4 +1,4 @@
-package uk.gov.hmcts.reform.migration.golden;
+package uk.gov.hmcts.reform.migration.snapshots;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
@@ -13,8 +13,7 @@ import java.util.Objects;
 
 /**
  * The settings of a Jackson 2 {@link ObjectMapper} that can silently change what is read from or
- * written to CCD. Self-contained (Jackson 2 only) so it can be copied into tribunals-case-api and
- * case-loader unchanged.
+ * written to CCD.
  */
 public final class MapperFingerprint {
 

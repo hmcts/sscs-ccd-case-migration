@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "urlPath": "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/events"
+    "urlPath": "/caseworkers/snapshot-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/events"
   },
   "response": {
     "status": 201,

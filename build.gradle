@@ -175,7 +175,7 @@ dependencies {
   implementation 'com.github.hmcts:core-case-data-store-client:5.4.0'
   implementation 'com.github.hmcts.java-logging:logging:8.0.0'
   // Points to spring-boot-4 branch
-  implementation 'com.github.hmcts:sscs-common:5b5aaf1'
+  implementation 'com.github.hmcts:sscs-common:525e331'
 
   implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv'
   implementation 'com.fasterxml.jackson.core:jackson-core'
@@ -225,8 +225,8 @@ test {
   failFast = false
   timeout = Duration.ofMinutes(30)
   environment("AZURE_APPLICATIONINSIGHTS_INSTRUMENTATIONKEY", "some-key")
-  // Golden-file baselines (src/test/resources/golden): GOLDEN_UPDATE=true rewrites them.
-  inputs.property('goldenUpdate', providers.environmentVariable('GOLDEN_UPDATE').orElse('false'))
+  // Payload snapshots (src/test/resources/payload-snapshots): SNAPSHOT_UPDATE=true rewrites them.
+  inputs.property('snapshotUpdate', providers.environmentVariable('SNAPSHOT_UPDATE').orElse('false'))
   systemProperty 'java.locale.providers', 'COMPAT'
 
   testLogging {

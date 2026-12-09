@@ -1,4 +1,4 @@
-package uk.gov.hmcts.reform.migration.golden;
+package uk.gov.hmcts.reform.migration.testsupport;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

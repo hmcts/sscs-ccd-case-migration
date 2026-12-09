@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Runs the real OpenFeign 5 encoder/decoder over the converter list Boot 4 builds, with
- * {@link FeignJsonConvertersCustomizer} applied, and checks the Boot 3 behaviour the golden payloads depend on.
+ * {@link FeignJsonConvertersCustomizer} applied, and checks the Boot 3 behaviour the snapshot payloads depend on.
  */
 @SuppressWarnings("removal")
 class FeignJsonConvertersCustomizerTest {
@@ -78,7 +78,7 @@ class FeignJsonConvertersCustomizerTest {
             .filter(FeignJsonConvertersCustomizer::isJsonConverter)
             .toList();
         assertThat(json).hasSize(2);
-        assertThat(json.get(0)).isInstanceOf(FeignJsonConvertersCustomizer.WriteOnlyJackson2Converter.class);
+        assertThat(json.getFirst()).isInstanceOf(FeignJsonConvertersCustomizer.WriteOnlyJackson2Converter.class);
 
         int stringIndex = converters.indexOf(converters.stream()
             .filter(StringHttpMessageConverter.class::isInstance).findFirst().orElseThrow());
@@ -105,7 +105,7 @@ class FeignJsonConvertersCustomizerTest {
     @Test
     void responsesAreReadWithTheBootMapperNotTheRequestMapper() throws Exception {
         // The request mapper would fail on both the unknown property and LocalDate.
-        String json = "{\"name\":\"golden\",\"date\":\"2020-01-15\",\"unknownField\":true}";
+        String json = "{\"name\":\"snapshot\",\"date\":\"2020-01-15\",\"unknownField\":true}";
         Map<String, Collection<String>> headers = Map.of("Content-Type", List.of("application/json"));
         Response response = Response.builder()
             .status(200)
@@ -119,6 +119,6 @@ class FeignJsonConvertersCustomizerTest {
 
         Object decoded = decoder.decode(response, Sample.class);
 
-        assertThat(decoded).isEqualTo(new Sample("golden", LocalDate.of(2020, 1, 15)));
+        assertThat(decoded).isEqualTo(new Sample("snapshot", LocalDate.of(2020, 1, 15)));
     }
 }

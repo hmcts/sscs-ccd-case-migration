@@ -1,4 +1,4 @@
-package uk.gov.hmcts.reform.migration.golden;
+package uk.gov.hmcts.reform.migration.testsupport;
 
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;

@@ -12,7 +12,7 @@
         "appellant": {
           "name": {
             "title": "Mr",
-            "firstName": "Golden",
+            "firstName": "Snapshot",
             "middleName": "Unmodelled",
             "lastName": "Draft"
           },
@@ -49,12 +49,12 @@
           "id": "6d3c4b3a-0f43-4c3c-9d61-2b1c0f0c0a01",
           "value": {
             "documentType": "sscs1",
-            "documentFileName": "golden.pdf",
+            "documentFileName": "snapshot.pdf",
             "sortIndex": 1,
             "documentLink": {
               "document_url": "http://dm-store/documents/abc",
               "document_binary_url": "http://dm-store/documents/abc/binary",
-              "document_filename": "golden.pdf"
+              "document_filename": "snapshot.pdf"
             }
           }
         }

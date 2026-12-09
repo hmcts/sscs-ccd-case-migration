@@ -27,7 +27,7 @@
       }
     },
     "headers" : {
-      "Authorization" : "Bearer golden-access-token",
+      "Authorization" : "Bearer snapshot-access-token",
       "Content-Type" : "application/json",
       "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
     },
@@ -60,7 +60,7 @@
       }
     },
     "headers" : {
-      "Authorization" : "Bearer golden-access-token",
+      "Authorization" : "Bearer snapshot-access-token",
       "Content-Type" : "application/json",
       "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
     },
@@ -87,7 +87,7 @@
                 "nino" : "AB123456C"
               },
               "name" : {
-                "firstName" : "Golden",
+                "firstName" : "Snapshot",
                 "lastName" : "Draft",
                 "middleName" : "Unmodelled",
                 "title" : "Mr"
@@ -118,10 +118,10 @@
           "sscsDocument" : [ {
             "id" : "6d3c4b3a-0f43-4c3c-9d61-2b1c0f0c0a01",
             "value" : {
-              "documentFileName" : "golden.pdf",
+              "documentFileName" : "snapshot.pdf",
               "documentLink" : {
                 "document_binary_url" : "http://dm-store/documents/abc/binary",
-                "document_filename" : "golden.pdf",
+                "document_filename" : "snapshot.pdf",
                 "document_url" : "http://dm-store/documents/abc"
               },
               "documentType" : "sscs1",
@@ -142,12 +142,12 @@
       }
     },
     "headers" : {
-      "Authorization" : "Bearer golden-access-token",
+      "Authorization" : "Bearer snapshot-access-token",
       "Content-Type" : "application/json",
       "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
     },
     "method" : "POST",
-    "url" : "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000001/events?ignore-warning=true"
+    "url" : "/caseworkers/snapshot-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000001/events?ignore-warning=true"
   }, {
     "body" : {
       "encoding" : "json",
@@ -180,40 +180,40 @@
       }
     },
     "headers" : {
-      "Authorization" : "Bearer golden-access-token",
+      "Authorization" : "Bearer snapshot-access-token",
       "Content-Type" : "application/json",
       "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
     },
     "method" : "POST",
-    "url" : "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/events?ignore-warning=true"
+    "url" : "/caseworkers/snapshot-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/events?ignore-warning=true"
   }, {
     "headers" : {
-      "Authorization" : "Bearer golden-access-token",
+      "Authorization" : "Bearer snapshot-access-token",
       "Content-Type" : "application/json",
       "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
     },
     "method" : "GET",
-    "url" : "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000001/event-triggers/adminSendToDraftArchived/token"
+    "url" : "/caseworkers/snapshot-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000001/event-triggers/adminSendToDraftArchived/token"
   }, {
     "headers" : {
-      "Authorization" : "Bearer golden-access-token",
+      "Authorization" : "Bearer snapshot-access-token",
       "Content-Type" : "application/json",
       "ServiceAuthorization" : "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
     },
     "method" : "GET",
-    "url" : "/caseworkers/golden-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/event-triggers/adminSendToDraftArchived/token"
+    "url" : "/caseworkers/snapshot-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000004/event-triggers/adminSendToDraftArchived/token"
   } ],
   "idamTokenRequest" : {
     "body" : {
       "encoding" : "form",
       "form" : {
         "client_id" : "sscs",
-        "client_secret" : "golden-client-secret",
+        "client_secret" : "snapshot-client-secret",
         "grant_type" : "password",
-        "password" : "golden-password",
+        "password" : "snapshot-password",
         "redirect_uri" : "http://localhost/oauth2redirect",
         "scope" : "profile openid roles",
-        "username" : "golden.system.update@example.invalid"
+        "username" : "snapshot.system.update@example.invalid"
       }
     },
     "headers" : {
@@ -224,7 +224,7 @@
   },
   "idamUserInfoRequest" : {
     "headers" : {
-      "Authorization" : "Bearer golden-access-token"
+      "Authorization" : "Bearer snapshot-access-token"
     },
     "method" : "GET",
     "url" : "/o/userinfo"
