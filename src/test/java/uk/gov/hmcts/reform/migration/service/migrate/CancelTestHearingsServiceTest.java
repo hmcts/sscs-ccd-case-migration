@@ -3,6 +3,9 @@ package uk.gov.hmcts.reform.migration.service.migrate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -25,6 +28,7 @@ import uk.gov.hmcts.reform.sscs.reference.data.model.CancellationReason;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -71,8 +75,9 @@ class CancelTestHearingsServiceTest {
         verify(repository).findCases(searchQuery, true);
     }
 
-    @Test
-    void testCancelHearingsServiceShouldSendCancelRequestWhenAwaitingListing() {
+    @ParameterizedTest
+    @EnumSource(value = HmcStatus.class, names = {"AWAITING_LISTING", "UPDATE_REQUESTED", "UPDATE_SUBMITTED"})
+    void testCancelHearingsServiceShouldSendCancelRequestWhenStatusInStatusesToCancel(HmcStatus hmcStatus) {
         SscsCaseData sscsCaseData = buildCaseData();
         Hearing testHearing = Hearing.builder()
             .value(HearingDetails.builder().hearingId("1").hearingDate(null).time(null).hearingStatus(null).build())
@@ -82,7 +87,7 @@ class CancelTestHearingsServiceTest {
 
         HearingGetResponse hearingGetResponse = org.mockito.Mockito.mock(HearingGetResponse.class);
         when(hearingGetResponse.getRequestDetails())
-            .thenReturn(RequestDetails.builder().status(HmcStatus.AWAITING_LISTING).build());
+            .thenReturn(RequestDetails.builder().status(hmcStatus).build());
         when(hmcHearingsApiService.getHearingRequest("1")).thenReturn(hearingGetResponse);
         when(hmcHearingsApiService.sendCancelHearingRequest(any(), eq("1")))
             .thenReturn(HearingsUpdateResponse.builder().build());
@@ -119,6 +124,65 @@ class CancelTestHearingsServiceTest {
         assertThat(updatedHearings.get(0).getValue().getHearingStatus()).isEqualTo(HearingStatus.LISTED);
         assertThat(response.description()).isEqualTo(EVENT_DESCRIPTION);
         assertThat(response.summary()).isEqualTo(EVENT_SUMMARY);
+    }
+
+    @Test
+    void testCancelHearingsServiceShouldUpdateHearingStatusWhenAlreadyCancelledInHmc() {
+        SscsCaseData sscsCaseData = buildCaseData();
+        Hearing testHearing = Hearing.builder()
+            .value(HearingDetails.builder().hearingId("1").hearingDate(null).time(null).hearingStatus(null).build())
+            .build();
+        sscsCaseData.setHearings(List.of(testHearing));
+        CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
+
+        HearingGetResponse hearingGetResponse = org.mockito.Mockito.mock(HearingGetResponse.class);
+        when(hearingGetResponse.getRequestDetails())
+            .thenReturn(RequestDetails.builder().status(HmcStatus.CANCELLED).build());
+        when(hmcHearingsApiService.getHearingRequest("1")).thenReturn(hearingGetResponse);
+
+        UpdateResult response = cancelTestHearingsService.migrate(caseDetails);
+
+        verify(hmcHearingsApiService, never()).sendCancelHearingRequest(any(), any());
+        List<Hearing> updatedHearings = (List<Hearing>) caseDetails.getData().get("hearings");
+        assertThat(updatedHearings.get(0).getValue().getHearingStatus()).isEqualTo(HearingStatus.CANCELLED);
+        assertThat(response.description()).isEqualTo(EVENT_DESCRIPTION);
+        assertThat(response.summary()).isEqualTo(EVENT_SUMMARY);
+    }
+
+    @Test
+    void testCancelHearingsServiceShouldThrowExceptionWhenHearingResponseIsNull() {
+        SscsCaseData sscsCaseData = buildCaseData();
+        Hearing testHearing = Hearing.builder()
+            .value(HearingDetails.builder().hearingId("1").hearingDate(null).time(null).hearingStatus(null).build())
+            .build();
+        sscsCaseData.setHearings(List.of(testHearing));
+        CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
+
+        when(hmcHearingsApiService.getHearingRequest("1")).thenReturn(null);
+
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                                                  () -> cancelTestHearingsService.migrate(caseDetails));
+        assertThat(exception.getMessage()).isEqualTo("No hearings were cancelled or updated for case ID 1");
+        verify(hmcHearingsApiService, never()).sendCancelHearingRequest(any(), any());
+    }
+
+    @Test
+    void testCancelHearingsServiceShouldThrowExceptionWhenHearingResponseRequestDetailsIsNull() {
+        SscsCaseData sscsCaseData = buildCaseData();
+        Hearing testHearing = Hearing.builder()
+            .value(HearingDetails.builder().hearingId("1").hearingDate(null).time(null).hearingStatus(null).build())
+            .build();
+        sscsCaseData.setHearings(List.of(testHearing));
+        CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
+
+        HearingGetResponse hearingGetResponse = org.mockito.Mockito.mock(HearingGetResponse.class);
+        when(hearingGetResponse.getRequestDetails()).thenReturn(null);
+        when(hmcHearingsApiService.getHearingRequest("1")).thenReturn(hearingGetResponse);
+
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                                                  () -> cancelTestHearingsService.migrate(caseDetails));
+        assertThat(exception.getMessage()).isEqualTo("No hearings were cancelled or updated for case ID 1");
+        verify(hmcHearingsApiService, never()).sendCancelHearingRequest(any(), any());
     }
 
     @Test
@@ -162,6 +226,29 @@ class CancelTestHearingsServiceTest {
         assertThat(exception.getMessage()).isEqualTo("No hearings were cancelled or updated for case ID 1");
         verify(hmcHearingsApiService, never()).getHearingRequest(any());
         verify(hmcHearingsApiService, never()).sendCancelHearingRequest(any(), any());
+    }
+
+    @ParameterizedTest
+    @MethodSource("nonTestHearingsProvider")
+    void testCancelHearingsServiceShouldSkipPartiallyPopulatedHearingsAndThrowException(HearingDetails hearingDetails) {
+        SscsCaseData sscsCaseData = buildCaseData();
+        Hearing hearing = Hearing.builder().value(hearingDetails).build();
+        sscsCaseData.setHearings(List.of(hearing));
+        CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
+
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                                                  () -> cancelTestHearingsService.migrate(caseDetails));
+        assertThat(exception.getMessage()).isEqualTo("No hearings were cancelled or updated for case ID 1");
+        verify(hmcHearingsApiService, never()).getHearingRequest(any());
+        verify(hmcHearingsApiService, never()).sendCancelHearingRequest(any(), any());
+    }
+
+    private static Stream<HearingDetails> nonTestHearingsProvider() {
+        return Stream.of(
+            HearingDetails.builder().hearingId("1").hearingDate("2026-05-01").time(null).hearingStatus(null).build(),
+            HearingDetails.builder().hearingId("1").hearingDate(null).time("10:00:00").hearingStatus(null).build(),
+            HearingDetails.builder().hearingId("1").hearingDate(null).time(null).hearingStatus(HearingStatus.LISTED).build()
+        );
     }
 
     @Test
@@ -209,6 +296,80 @@ class CancelTestHearingsServiceTest {
         List<Hearing> updatedHearings = (List<Hearing>) caseDetails.getData().get("hearings");
         assertThat(updatedHearings.get(0).getValue().getHearingStatus()).isEqualTo(HearingStatus.LISTED);
         assertThat(updatedHearings.get(1).getValue().getHearingStatus()).isEqualTo(HearingStatus.CANCELLED);
+        assertThat(response.description()).isEqualTo(EVENT_DESCRIPTION);
+        assertThat(response.summary()).isEqualTo(EVENT_SUMMARY);
+    }
+
+    @Test
+    void testCancelHearingsServiceShouldHandleMultipleTestHearingsBothRequiringCancellation() {
+        SscsCaseData sscsCaseData = buildCaseData();
+        Hearing testHearing1 = Hearing.builder()
+            .value(HearingDetails.builder().hearingId("1").hearingDate(null).time(null).hearingStatus(null).build())
+            .build();
+        Hearing testHearing2 = Hearing.builder()
+            .value(HearingDetails.builder().hearingId("2").hearingDate(null).time(null).hearingStatus(null).build())
+            .build();
+        sscsCaseData.setHearings(List.of(testHearing1, testHearing2));
+        CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
+
+        HearingGetResponse response1 = org.mockito.Mockito.mock(HearingGetResponse.class);
+        when(response1.getRequestDetails())
+            .thenReturn(RequestDetails.builder().status(HmcStatus.AWAITING_LISTING).build());
+        when(hmcHearingsApiService.getHearingRequest("1")).thenReturn(response1);
+
+        HearingGetResponse response2 = org.mockito.Mockito.mock(HearingGetResponse.class);
+        when(response2.getRequestDetails())
+            .thenReturn(RequestDetails.builder().status(HmcStatus.UPDATE_REQUESTED).build());
+        when(hmcHearingsApiService.getHearingRequest("2")).thenReturn(response2);
+
+        when(hmcHearingsApiService.sendCancelHearingRequest(any(), any()))
+            .thenReturn(HearingsUpdateResponse.builder().build());
+
+        UpdateResult response = cancelTestHearingsService.migrate(caseDetails);
+
+        verify(hmcHearingsApiService, times(1)).sendCancelHearingRequest(any(), eq("1"));
+        verify(hmcHearingsApiService, times(1)).sendCancelHearingRequest(any(), eq("2"));
+
+        List<Hearing> updatedHearings = (List<Hearing>) caseDetails.getData().get("hearings");
+        assertThat(updatedHearings.get(0).getValue().getHearingStatus()).isEqualTo(HearingStatus.CANCELLED);
+        assertThat(updatedHearings.get(1).getValue().getHearingStatus()).isEqualTo(HearingStatus.CANCELLED);
+        assertThat(response.description()).isEqualTo(EVENT_DESCRIPTION);
+        assertThat(response.summary()).isEqualTo(EVENT_SUMMARY);
+    }
+
+    @Test
+    void testCancelHearingsServiceShouldHandleMultipleTestHearingsWithMixedStatuses() {
+        SscsCaseData sscsCaseData = buildCaseData();
+        Hearing testHearing1 = Hearing.builder()
+            .value(HearingDetails.builder().hearingId("1").hearingDate(null).time(null).hearingStatus(null).build())
+            .build();
+        Hearing testHearing2 = Hearing.builder()
+            .value(HearingDetails.builder().hearingId("2").hearingDate(null).time(null).hearingStatus(null).build())
+            .build();
+        sscsCaseData.setHearings(List.of(testHearing1, testHearing2));
+        CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
+
+        HearingGetResponse response1 = org.mockito.Mockito.mock(HearingGetResponse.class);
+        when(response1.getRequestDetails())
+            .thenReturn(RequestDetails.builder().status(HmcStatus.AWAITING_LISTING).build());
+        when(hmcHearingsApiService.getHearingRequest("1")).thenReturn(response1);
+
+        HearingGetResponse response2 = org.mockito.Mockito.mock(HearingGetResponse.class);
+        when(response2.getRequestDetails())
+            .thenReturn(RequestDetails.builder().status(HmcStatus.LISTED).build());
+        when(hmcHearingsApiService.getHearingRequest("2")).thenReturn(response2);
+
+        when(hmcHearingsApiService.sendCancelHearingRequest(any(), eq("1")))
+            .thenReturn(HearingsUpdateResponse.builder().build());
+
+        UpdateResult response = cancelTestHearingsService.migrate(caseDetails);
+
+        verify(hmcHearingsApiService, times(1)).sendCancelHearingRequest(any(), eq("1"));
+        verify(hmcHearingsApiService, never()).sendCancelHearingRequest(any(), eq("2"));
+
+        List<Hearing> updatedHearings = (List<Hearing>) caseDetails.getData().get("hearings");
+        assertThat(updatedHearings.get(0).getValue().getHearingStatus()).isEqualTo(HearingStatus.CANCELLED);
+        assertThat(updatedHearings.get(1).getValue().getHearingStatus()).isEqualTo(HearingStatus.LISTED);
         assertThat(response.description()).isEqualTo(EVENT_DESCRIPTION);
         assertThat(response.summary()).isEqualTo(EVENT_SUMMARY);
     }
