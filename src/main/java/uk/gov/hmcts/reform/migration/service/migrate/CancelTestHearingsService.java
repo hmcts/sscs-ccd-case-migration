@@ -35,6 +35,8 @@ public class CancelTestHearingsService extends CaseMigrationProcessor {
     private final ElasticSearchRepository repository;
     private final HmcHearingsApiService hmcHearingsApiService;
     private final CancelTestHearingQuery searchQuery;
+    private final List<HmcStatus> statusesToCancel = List
+        .of(HmcStatus.AWAITING_LISTING, HmcStatus.UPDATE_REQUESTED, HmcStatus.UPDATE_SUBMITTED);
 
     public CancelTestHearingsService(ElasticSearchRepository repository,
                                      HmcHearingsApiService hmcHearingsApiService,
@@ -78,7 +80,7 @@ public class CancelTestHearingsService extends CaseMigrationProcessor {
             if (hearingResponse != null && hearingResponse.getRequestDetails() != null) {
                 HmcStatus hmcStatus = hearingResponse.getRequestDetails().getStatus();
 
-                if (hmcStatus == HmcStatus.AWAITING_LISTING) {
+                if (statusesToCancel.contains(hmcStatus)) {
                     HearingCancelRequestPayload cancelRequestPayload = HearingCancelRequestPayload.builder()
                         .cancellationReasonCodes(Collections.singletonList(CancellationReason.OTHER))
                         .build();
