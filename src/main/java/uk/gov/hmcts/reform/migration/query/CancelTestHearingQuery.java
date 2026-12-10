@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class CancelTestHearingQuery extends ElasticSearchQuery {
 
-    private static final String SEARCH_QUERY = """
+    static final String SEARCH_QUERY = """
         {
           "_source": [
             "reference"
@@ -38,7 +38,12 @@ public class CancelTestHearingQuery extends ElasticSearchQuery {
                 }
               ]
             }
-          }
+          },
+          "sort": [
+            {
+              "reference.keyword": "asc"
+            }
+          ]
         """;
 
 
