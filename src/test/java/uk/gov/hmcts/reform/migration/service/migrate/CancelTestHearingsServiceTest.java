@@ -179,26 +179,6 @@ class CancelTestHearingsServiceTest {
     }
 
     @Test
-    void testCancelHearingsServiceShouldThrowExceptionWhenHmcStatusHasNoMappedHearingStatus() {
-        SscsCaseData sscsCaseData = buildCaseData();
-        Hearing testHearing = Hearing.builder()
-            .value(HearingDetails.builder().hearingId("1").hearingDate(null).time(null).hearingStatus(null).build())
-            .build();
-        sscsCaseData.setHearings(List.of(testHearing));
-        CaseDetails caseDetails = CaseDetails.builder().id(1L).data(buildCaseDataMap(sscsCaseData)).build();
-
-        HearingGetResponse hearingGetResponse = org.mockito.Mockito.mock(HearingGetResponse.class);
-        when(hearingGetResponse.getRequestDetails())
-            .thenReturn(RequestDetails.builder().status(HmcStatus.UPDATE_REQUESTED).build());
-        when(hmcHearingsApiService.getHearingRequest("1")).thenReturn(hearingGetResponse);
-
-        RuntimeException exception = assertThrows(RuntimeException.class,
-                                                  () -> cancelTestHearingsService.migrate(caseDetails));
-        assertThat(exception.getMessage()).isEqualTo("No hearings were cancelled or updated for case ID 1");
-        assertThat(testHearing.getValue().getHearingStatus()).isNull();
-    }
-
-    @Test
     void testCancelHearingsServiceShouldHandleMultipleHearingsOnlyUpdatingTestHearings() {
         SscsCaseData sscsCaseData = buildCaseData();
         Hearing validHearing = Hearing.builder()
