@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/o/userinfo",
+    "headers": {
+      "Authorization": {
+        "equalTo": "Bearer snapshot-access-token"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "jsonBody": {
+      "sub": "snapshot.system.update@example.invalid",
+      "uid": "snapshot-user-id",
+      "name": "Snapshot System Update",
+      "given_name": "Snapshot",
+      "family_name": "System Update",
+      "roles": [
+        "caseworker",
+        "caseworker-sscs",
+        "caseworker-sscs-systemupdate"
+      ]
+    }
+  }
+}

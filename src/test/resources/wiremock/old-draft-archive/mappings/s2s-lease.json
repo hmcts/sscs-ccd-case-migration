@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/lease"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "text/plain"
+    },
+    "body": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzc2NzIiwiZXhwIjo0MTAyNDQ0ODAwfQ.Z29sZGVuLXRlc3Qtc2lnbmF0dXJl"
+  }
+}

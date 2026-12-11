@@ -98,7 +98,8 @@ public class EncodedStringCaseList {
             log.info("Number of cases to be migrated: ({})", caseList.size());
             return caseList.stream();
         } catch (Exception e) {
-            log.info("Failed to load cases from encoded string {}", b64Compressed);
+            log.error("Failed to load cases from encoded string (length {}): {}",
+                      b64Compressed == null ? 0 : b64Compressed.length(), e.getClass().getName());
         }
         return Stream.empty();
     }
