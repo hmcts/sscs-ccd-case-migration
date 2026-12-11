@@ -6,8 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
-import uk.gov.hmcts.reform.sscs.ccd.domain.CaseDetails;
-import uk.gov.hmcts.reform.sscs.ccd.domain.HearingDetails;
+
 
 @Data
 @NoArgsConstructor
@@ -17,10 +16,17 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.HearingDetails;
 public class HearingGetResponse {
 
     @NonNull
+    private RequestDetails requestDetails;
+
+    @NonNull
     private HearingDetails hearingDetails;
 
     @NonNull
     private CaseDetails caseDetails;
 
 
+    @NonNull
+    private HearingResponse hearingResponse;
+
 }
+
