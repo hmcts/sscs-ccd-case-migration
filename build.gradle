@@ -175,7 +175,7 @@ dependencies {
   implementation 'com.github.hmcts:core-case-data-store-client:5.4.0'
   implementation 'com.github.hmcts.java-logging:logging:8.0.0'
   // Points to spring-boot-4 branch
-  implementation 'com.github.hmcts:sscs-common:525e331'
+  implementation 'com.github.hmcts:sscs-common:7.0.0-RC1'
 
   implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-csv'
   implementation 'com.fasterxml.jackson.core:jackson-core'
