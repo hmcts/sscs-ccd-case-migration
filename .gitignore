@@ -24,5 +24,6 @@ bin/main/application.yaml
 applicationinsights-agent-*.jar
 *.log
 
+testMigrationSourceFile.csv
 /encodedStringOutput/
 src/main/resources/application-local.properties

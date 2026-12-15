@@ -1,6 +1,11 @@
 package uk.gov.hmcts.reform.migration.repository;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import uk.gov.hmcts.reform.domain.common.CaseLoaderHearingDetails;
 
 import static java.lang.String.valueOf;
@@ -78,5 +83,25 @@ public class EncodedStringCaseListTest {
 
         assertThat(result).isNotNull();
         assertThat(result.isEmpty()).isTrue();
+    }
+
+    @Test
+    void givenInvalidEncodedString_thenTheValueIsNeverLogged() {
+        String secretLookingValue = "NOT-BASE64-secret-key-vault-value";
+        Logger logger = (Logger) LoggerFactory.getLogger(EncodedStringCaseList.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            assertThat(findCases(secretLookingValue).isEmpty()).isTrue();
+        } finally {
+            logger.detachAppender(appender);
+        }
+
+        assertThat(appender.list.stream().anyMatch(e -> e.getLevel() == Level.ERROR)).isTrue();
+        assertThat(appender.list.stream()
+                       .map(ILoggingEvent::getFormattedMessage)
+                       .noneMatch(message -> message.contains("secret-key-vault-value")))
+            .isTrue();
     }
 }

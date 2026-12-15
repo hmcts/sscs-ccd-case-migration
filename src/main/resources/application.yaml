@@ -2,21 +2,25 @@ spring:
   application.name: ccd-case-migration-tool
   config:
     import: optional:configtree:/mnt/secrets/sscs/
-    jackson.serialization.write-dates-as-timestamps: 'false'
   main.web-application-type: none
+  # Boot 4 prefers Jackson 3 when both are present
+  http.converters.preferred-json-mapper: jackson2
 
 logging.level:
     root: INFO
     uk.gov.hmcts.reform: INFO
 
-feign.client.config.default:
-        connectTimeout: '60000'
-        readTimeout: '60000'
+spring.cloud.openfeign.client.config.default:
+  connect-timeout: 10000
+  read-timeout: 60000
+
+# Fail start-up if sscs-common's reference data (RPCs, venues, AIR lookup) did not load.
+sscs.reference-data.fail-fast: true
 
 idam:
-  api.url: ${IDAM_API_URL:http://localhost:5062}
+  # keep idam-java-client 4.x on the OIDC host: idam-web-public / hmcts-access. IDAM_API_URL is no longer read.
+  api.url: ${IDAM_OIDC_URL:http://localhost:5062}
   oidc:
-    use_oidc_api: ${IDAM_USE_OIDC_API:true}
     url: ${IDAM_OIDC_URL:http://localhost:5062}
   client:
     id: ${IDAM_CLIENT_ID:ccd_gateway}
@@ -42,7 +46,7 @@ migration:
     username: ${IDAM_USER:idam.user@email.com}
   addHearingMigration:
     enabled: ${ADD_HEARING_MIGRATION_ENABLED:false}
-    encoded-data-string: ${ADD_HEARING_MIGRATION_ENCODED_DATA_STRING:==dummy++encoded--string==}
+    encoded-data-string: ${ADD_HEARING_ENCODED_DATA_STRING:==dummy++encoded--string==}
   adjournmentFlag:
     enabled: ${ADJOURNMENT_FLAG_MIGRATION_ENABLED:false}
     encoded-data-string: ${ADJOURNMENT_FLAG_MIGRATION_ENCODED_STRING:==dummy++encoded--string==}
@@ -53,7 +57,7 @@ migration:
   cancel-test-hearing:
     enabled: ${MIGRATION_CANCEL_TEST_HEARING_ENABLED:false}
   case-management-location:
-    enabled:${MIGRATION_CASE_MANAGERMENT_LOCATION_ENABLED:false}
+    enabled: ${MIGRATION_CASE_MANAGERMENT_LOCATION_ENABLED:false}
   caseOutcomeGapsMigration:
     enabled: ${CASE_OUTCOME_GAPS_MIGRATION_ENABLED:false}
     encoded-data-string: ${CASE_OUTCOME_GAPS_ENCODED_DATA_STRING:==dummy++encoded--string==}

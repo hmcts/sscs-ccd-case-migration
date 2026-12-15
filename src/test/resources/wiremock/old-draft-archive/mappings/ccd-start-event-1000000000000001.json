@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/caseworkers/snapshot-user-id/jurisdictions/SSCS/case-types/Benefit/cases/1000000000000001/event-triggers/adminSendToDraftArchived/token"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "start-event-1000000000000001.json"
+  }
+}

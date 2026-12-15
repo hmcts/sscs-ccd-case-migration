@@ -92,6 +92,17 @@ You'll use this string as a migration property (when running locally) or as a ke
 
 ## Running locally against Preview, AAT or Demo
 
+### Run via script
+
+The script exports the service URLs, loads the credentials from the Key Vault and runs `./gradlew bootRun`. Allowed
+environments are: `aat`, `demo` and preview (i.e.: `pr-1234`).
+
+```bash
+./bin/run-against-lower-env.sh aat
+```
+
+Set the migration flag and encoded string as environment variables or in `application-local.properties`.
+
 ### 1. Create your local config
 
 Copy `src/main/resources/application-local.properties.example` to `src/main/resources/application-local.properties` (gitignored, so your personal values never get committed).
@@ -193,6 +204,35 @@ To run all unit tests please execute following command :-
 
 ```bash
     ./gradlew test
+```
+
+No test runs a migration against a real environment. Every `@SpringBootTest` imports `NoRealEnvironmentGuard`,
+which stops the context if a downstream URL is not a local WireMock server.
+
+When you add a migration:
+
+- Make it `@ConditionalOnProperty(value = "migration.<name>.enabled", havingValue = "true")` and add the flag to
+  `application.yaml` as `${<NAME>_ENABLED:false}`. `ApplicationYamlTest` checks both.
+- `ApplicationContextSmokeTest` (`src/smokeTest`, run with `./gradlew smokeTest`, also part of `./gradlew check`)
+  picks it up automatically: it starts the app with every migration enabled and `migration.runner.enabled=false`,
+  and fails if a bean cannot be created or any request is sent.
+
+`migration.runner.enabled` exists only for tests. Deployed environments never set it, so the job runs the enabled
+migrations as before.
+
+## Dependency management
+Use OWASP dependency-check plugin to create a report of known vulnerable components that are included in the build.
+The `NVD_API_KEY` environment variable is optional but highly recommended to reduce scan time. You can request one for
+free here: `https://nvd.nist.gov/developers/request-an-api-key`
+
+```bash
+NVD_API_KEY="your-actual-api-key-here" ./gradlew dependencyCheckAnalyze
+```
+
+The following task will help to determine which dependencies have updates:
+
+```bash
+./gradlew dependencyUpdates -Drevision=release
 ```
 
 ## License

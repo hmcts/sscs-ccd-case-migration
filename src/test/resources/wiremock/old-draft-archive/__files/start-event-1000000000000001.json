@@ -1,0 +1,74 @@
+{
+  "case_details": {
+    "id": 1000000000000001,
+    "jurisdiction": "SSCS",
+    "case_type_id": "Benefit",
+    "created_date": "2020-01-15T10:00:00.000",
+    "last_modified": "2020-01-15T10:00:00.000",
+    "state": "draft",
+    "security_classification": "PUBLIC",
+    "case_data": {
+      "appeal": {
+        "appellant": {
+          "name": {
+            "title": "Mr",
+            "firstName": "Snapshot",
+            "middleName": "Unmodelled",
+            "lastName": "Draft"
+          },
+          "address": {
+            "line1": "1 Test Street",
+            "line2": null,
+            "line3": "Unmodelled line 3",
+            "town": "Leeds",
+            "county": null,
+            "postcode": "LS1 1AA"
+          },
+          "identity": {
+            "nino": "AB123456C",
+            "dob": "1980-01-01"
+          }
+        },
+        "benefitType": {
+          "code": "PIP",
+          "description": "Personal Independence Payment"
+        },
+        "mrnDetails": {
+          "mrnDate": "2019-12-01",
+          "mrnLateReason": null
+        },
+        "hearingOptions": {
+          "wantsToAttend": "Yes",
+          "languageInterpreter": null,
+          "other": null
+        }
+      },
+      "caseCreated": "2020-01-15",
+      "sscsDocument": [
+        {
+          "id": "6d3c4b3a-0f43-4c3c-9d61-2b1c0f0c0a01",
+          "value": {
+            "documentType": "sscs1",
+            "documentFileName": "snapshot.pdf",
+            "sortIndex": 1,
+            "documentLink": {
+              "document_url": "http://dm-store/documents/abc",
+              "document_binary_url": "http://dm-store/documents/abc/binary",
+              "document_filename": "snapshot.pdf"
+            }
+          }
+        }
+      ],
+      "draftOnlyUnmodelledField": "kept as sent by CCD",
+      "emptyComplex": {},
+      "emptyCollection": [],
+      "someInteger": 42,
+      "someDecimal": 12.5,
+      "someBoolean": true,
+      "explicitNullTopLevel": null,
+      "unicodeText": "Si\u00e2n O'Brien \u2013 \"quoted\" \\ backslash"
+    }
+  },
+  "event_id": "adminSendToDraftArchived",
+  "token": "event-token-1000000000000001"
+}

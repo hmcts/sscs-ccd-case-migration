@@ -1,0 +1,28 @@
+{
+  "case_details": {
+    "id": 1000000000000004,
+    "jurisdiction": "SSCS",
+    "case_type_id": "Benefit",
+    "created_date": "2021-06-01T09:30:00.000",
+    "last_modified": "2021-06-01T09:30:00.000",
+    "state": "draft",
+    "security_classification": "PUBLIC",
+    "case_data": {
+      "appeal": {
+        "appellant": {
+          "name": {
+            "firstName": "Second",
+            "lastName": "Draft"
+          }
+        },
+        "benefitType": {
+          "code": "ESA"
+        }
+      },
+      "caseCreated": "2021-06-01",
+      "explicitNullTopLevel": null
+    }
+  },
+  "event_id": "adminSendToDraftArchived",
+  "token": "event-token-1000000000000004"
+}

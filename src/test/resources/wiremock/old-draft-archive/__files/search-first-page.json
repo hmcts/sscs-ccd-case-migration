@@ -1,0 +1,45 @@
+{
+  "total": 4,
+  "cases": [
+    {
+      "id": 1000000000000001,
+      "jurisdiction": "SSCS",
+      "case_type_id": "Benefit",
+      "created_date": "2020-01-15T10:00:00.000",
+      "last_modified": "2020-01-15T10:00:00.000",
+      "state": "draft",
+      "security_classification": "PUBLIC",
+      "case_data": {}
+    },
+    {
+      "id": 1000000000000002,
+      "jurisdiction": "SSCS",
+      "case_type_id": "Benefit",
+      "created_date": "2999-01-01T00:00:00.000",
+      "last_modified": "2999-01-01T00:00:00.000",
+      "state": "draft",
+      "security_classification": "PUBLIC",
+      "case_data": {}
+    },
+    {
+      "id": 1000000000000003,
+      "jurisdiction": "SSCS",
+      "case_type_id": "Benefit",
+      "created_date": "2020-01-15T10:00:00.000",
+      "last_modified": "2020-01-15T10:00:00.000",
+      "state": "appealCreated",
+      "security_classification": "PUBLIC",
+      "case_data": {}
+    },
+    {
+      "id": 1000000000000004,
+      "jurisdiction": "SSCS",
+      "case_type_id": "Benefit",
+      "created_date": "2021-06-01T09:30:00.000",
+      "last_modified": "2021-06-01T09:30:00.000",
+      "state": "draft",
+      "security_classification": "PUBLIC",
+      "case_data": {}
+    }
+  ]
+}
