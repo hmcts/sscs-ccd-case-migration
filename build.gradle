@@ -6,11 +6,11 @@ plugins {
   id 'java-test-fixtures'
   id 'io.freefair.lombok' version '9.8.3'
   id 'io.spring.dependency-management' version '1.1.7'
-  id 'org.springframework.boot' version '4.2.0'
+  id 'org.springframework.boot' version '4.2.1'
   id 'com.github.ben-manes.versions' version '0.67.0'
   id 'org.sonarqube' version '7.6.0.18749'
   id 'uk.gov.hmcts.java' version '0.12.70'
-  id 'org.owasp.dependencycheck' version '13.0.0'
+  id 'org.owasp.dependencycheck' version '13.1.0'
 }
 
 group = 'uk.gov.hmcts.reform'
@@ -74,7 +74,7 @@ tasks.register('fortifyScan', JavaExec) {
 
 checkstyle {
   maxWarnings = 0
-  toolVersion = '14.4.0'
+  toolVersion = '14.5.0'
   getConfigDirectory().set(new File(rootDir, 'config/checkstyle'))
 }
 
@@ -141,8 +141,8 @@ repositories {
 }
 
 ext {
-  springCloudVersion = '2026.0.0'
-  wiremockSpringBootVersion = '4.4.3'
+  springCloudVersion = '2026.0.1'
+  wiremockSpringBootVersion = '4.4.5'
   // Boot 4: 'jackson-bom.version' is the Jackson 3 BOM; Jackson 2 is 'jackson-2-bom.version'.
   set('jackson-2-bom.version', '2.21.8')
   set('log4j2.version', '2.26.1')
@@ -155,7 +155,7 @@ dependencyManagement {
   }
 
   dependencies {
-    dependency 'org.elasticsearch:elasticsearch:9.5.7'
+    dependency 'org.elasticsearch:elasticsearch:9.6.0'
   }
 }
 
@@ -169,10 +169,10 @@ dependencies {
   // for service-auth-provider-java-client 6.x
   runtimeOnly 'jakarta.servlet:jakarta.servlet-api'
 
-  implementation 'com.github.hmcts:idam-java-client:4.0.0'
+  implementation 'com.github.hmcts:idam-java-client:4.1.0-CCD-8220'
   implementation 'com.github.hmcts:service-auth-provider-java-client:6.1.2'
   // ccd-client 6.x is Jackson 3.
-  implementation 'com.github.hmcts:core-case-data-store-client:5.4.0'
+  implementation 'com.github.hmcts:core-case-data-store-client:5.5.0'
   implementation 'com.github.hmcts.java-logging:logging:8.0.0'
   // Points to spring-boot-4 branch
   implementation 'com.github.hmcts:sscs-common:7.0.0-RC1'
